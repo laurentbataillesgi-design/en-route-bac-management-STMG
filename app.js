@@ -35,6 +35,7 @@
   S.bac = S.bac || {};    // brouillons des réponses
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { mem = S; }
+    try { game(); } catch (e) {}
   }
 
   /* ---------- Outils ---------- */
@@ -215,7 +216,7 @@
       var it = items[k], q = it.q;
       var order = shuffle(q.options.map(function (o, i) { return i; }));
       root.innerHTML = '<div class="row" style="justify-content:space-between"><span class="pill">Question ' + (k + 1) + " / " + items.length + '</span><span class="small muted">' + it.c.lbl + "</span></div>" +
-        '<div class="q-text">' + esc(q.q) + "</div>" +
+        '<div class="q-text">' + esc(q.q).replace(/\n/g, "<br>") + "</div>" +
         order.map(function (i) { return '<button class="opt" data-i="' + i + '">' + esc(q.options[i]) + "</button>"; }).join("") +
         '<div id="after"></div>';
       root.querySelectorAll(".opt").forEach(function (b) {
@@ -228,7 +229,7 @@
           });
           if (!good) b.classList.add("bad");
           root.querySelector("#after").innerHTML = '<div class="fb ' + (good ? "ok" : "ko") + '">' + (good ? "Bonne réponse." : "La bonne réponse est en vert.") +
-            '</div><button class="btn block" style="margin-top:10px" id="nx">' + (k + 1 < items.length ? "Question suivante" : "Voir mon score") + "</button>";
+            '</div>' + (it.c.lv ? '<button class="btn ghost small" style="margin-top:8px" data-rev="' + it.c.lv + it.c.n + '">📚 Revoir la notion · ' + it.c.lbl + "</button>" : "") + (it.after ? '<div style="margin-top:8px">' + it.after + "</div>" : "") + '<button class="btn block" style="margin-top:10px" id="nx">' + (k + 1 < items.length ? "Question suivante" : "Voir mon score") + "</button>";
           root.querySelector("#nx").onclick = function () { k++; draw(); };
         };
       });
@@ -338,6 +339,7 @@
     setHeader("Sujets de bac", "#accueil"); setTab("bac");
     var out = '<div class="card"><h2>Le principe</h2><p>Choisis un sujet, lis le contexte et les documents, rédige ta réponse en trois temps <b>D</b>éfinir, <b>R</b>épondre, <b>P</b>rouver, puis compare avec le corrigé et évalue-toi.</p>' +
       '<p class="small muted">' + BAC.length + ' sujets complets, avec leur corrigé. L\'épreuve : 4 heures, 3 dossiers, barème sur 100 ramené sur 20, dont 2 points pour l\'orthographe et la syntaxe.</p></div>';
+    out += '<a class="mission-next" href="#bacex"><small>Nouveau</small><b>🎯 S\'entraîner sur les sujets de bac</b><span>Décode la consigne, quelle notion ?, questions par chapitre, calculs ›</span></a>';
     var groups = {};
     BAC.forEach(function (s) { (groups[s.session] = groups[s.session] || []).push(s); });
     Object.keys(groups).sort(function (x, y) {
@@ -387,6 +389,7 @@
     h('<div class="card"><span class="pill">' + esc(s.titre) + " · dossier " + D.n + "</span>" + (q.choix ? ' <span class="pill">question au choix</span>' : "") +
       (q.avant ? '<p class="small avant" style="margin-top:10px">' + esc(q.avant) + "</p>" : "") +
       '<p class="q-text" style="margin-top:10px">' + esc(q.q) + "</p>" +
+      ((BCH[s.id] || [])[qi] && chapOf(BCH[s.id][qi]) ? '<button class="btn ghost small" data-rev="' + BCH[s.id][qi] + '">📚 Revoir la notion · ' + esc(chapOf(BCH[s.id][qi]).lbl) + "</button>" : "") +
       '<p class="small muted">Documents du dossier ' + D.n + " : touche un titre pour l'ouvrir, puis l'image pour l'agrandir.</p>" + docsOf(D).map(docFold).join("") + "</div>" +
       '<div class="card"><div class="drp"><span class="L">D</span><div><b>Définir</b><p class="small muted">Repère le verbe de consigne et les mots-clés, puis définis-les comme en cours.</p></div></div><textarea data-k="' + key + '-D"></textarea>' +
       '<div class="drp"><span class="L">R</span><div><b>Répondre</b><p class="small muted">Donne la réponse en une phrase, dès la première ligne. Définis-la si c\'est une notion.</p></div></div><textarea data-k="' + key + '-R"></textarea>' +
@@ -532,44 +535,61 @@
   }
 
   /* ---------- Réglages ---------- */
+  var VERSION_APP = "1.6";
   function viewReglages() {
     setHeader("Réglages", "#menu"); setTab("home");
-    h('<div class="card"><h2>Tes données</h2><p>Ta progression et tes brouillons restent uniquement sur ce téléphone. Rien n\'est envoyé sur Internet, il n\'y a ni compte ni statistiques.</p>' +
+    h('<div class="card"><h2>Affichage et son</h2><div class="row"><button class="btn ghost" data-toggle="theme"></button><button class="btn ghost" data-toggle="son"></button></div></div>' +
+      '<div class="card"><h2>Tes données</h2><p>Ta progression, ta boîte et tes brouillons restent uniquement sur ce téléphone. Rien n\'est envoyé sur Internet, il n\'y a ni compte ni statistiques.</p>' +
       '<button class="btn ghost block" id="reset">Effacer ma progression</button></div>' +
       '<div class="card"><h2>Installer l\'appli</h2><p class="small"><b>Android (Chrome)</b> : menu ⋮ puis « Installer l\'application ».</p><p class="small"><b>iPhone (Safari)</b> : bouton Partager puis « Sur l\'écran d\'accueil ».</p><p class="small muted">Une fois installée, l\'appli fonctionne sans connexion.</p></div>' +
-      '<p class="small muted" style="text-align:center">Version 1.3</p>');
+      '<p class="small muted" style="text-align:center">Version ' + VERSION_APP + "</p>" + COPY);
+    refreshToggles();
     document.getElementById("reset").onclick = function () {
-      if (this.dataset.c) { S = { fc: {}, quiz: {}, exos: {}, bac: {}, syn: {} }; save(); this.textContent = "Progression effacée"; delete this.dataset.c; }
+      if (this.dataset.c) {
+        S = { fc: {}, quiz: {}, exos: {}, bac: {}, syn: {} }; G.days = {}; G.badges = {}; G.xp = null; gsave(); save();
+        this.textContent = "Progression effacée"; delete this.dataset.c;
+      }
       else { this.dataset.c = 1; this.textContent = "Toucher encore pour confirmer"; }
     };
   }
 
 
+
   /* ---------- Écran de démarrage et menu principal ---------- */
   function bare(on) { document.body.classList.toggle("bare", !!on); }
   function notabs(on) { document.body.classList.toggle("notabs", !!on); }
+  var COPY = '<p class="copy">© 2026 Shift Core – Tous droits réservés</p>';
   function viewSplash() {
     bare(true);
     h('<div class="splash"><img class="logo" src="icons/logo.svg" alt="" width="148" height="148">' +
       '<h1>En route pour le bac <em>Management</em></h1>' +
       '<p>Réviser le management de STMG, de la Première à l\'épreuve du bac.</p>' +
-      '<a class="btn big" href="#menu">Entrée</a></div>');
+      '<a class="btn big" href="#menu">Entrée</a>' + COPY + "</div>");
   }
   var MENU = [
     ["premiere", "1", "Révision Première STMG", "Cours, carte mentale, flashcards et quiz des 14 chapitres", true],
     ["accueil", "T", "Terminale Management STMG", "Cours, flashcards, quiz, exercices, sujet de bac, calculs", true],
     ["synapse", "∞", "Parcours synaptique", "Les liens entre Management 1re, SDGN 1re et Management Tle", true],
-    ["versbac", "★", "En route pour le bac", "Toutes les notions de Première et de Terminale", true]
+    ["versbac", "★", "En route pour le bac", "Toutes les notions de Première et de Terminale", true],
+    ["lexique", "📖", "Vocabulaire de gestion", "Les mots indispensables et leur définition", true],
+    ["avis-nouveau", "💬", "Suggérer une amélioration", "Signale une erreur ou propose une idée", true]
   ];
   function viewMenu() {
     bare(true);
+    var xp = G.xp != null ? G.xp : xpCalc(), n = niveau(xp), pct = n.max ? Math.round(100 * (xp - n.min) / (n.max - n.min)) : 100, sk = streak();
+    var boite = G.nom
+      ? '<a class="tile boite-tile" href="#boite"><span class="tico">' + esc(G.ico) + '</span><span class="tt"><b>' + esc(G.nom) + "</b><small>" + n.ico + " " + n.nom + " · " + valeur(xp) + (sk ? " · 🔥 " + sk + " j" : "") + '</small><span class="xpbar"><i style="width:' + pct + '%"></i></span></span><span class="go">Tableau de bord ›</span></a>'
+      : '<a class="tile boite-tile" href="#boite"><span class="tico">🚀</span><span class="tt"><b>Crée ta boîte !</b><small>Deviens chef d\'entreprise : chaque révision fait grandir ta société.</small></span><span class="go">Go ›</span></a>';
     h('<div class="menu-head"><img src="icons/logo.svg" alt="" width="56" height="56"><div><h1>En route pour le bac <em>Management</em></h1><p class="small muted">J-' +
       Math.max(0, Math.ceil((DATE_BAC - Date.now()) / DAY)) + ' avant l\'écrit du 16 juin 2027</p></div></div>' +
-      '<div class="menu">' + MENU.map(function (m) {
+      '<div class="menu">' + boite + MENU.map(function (m) {
         return '<a class="tile' + (m[4] ? "" : " soon") + '" href="#' + m[0] + '"><span class="tico">' + m[1] + '</span><span class="tt"><b>' + m[2] + "</b><small>" + m[3] + "</small></span>" +
           (m[4] ? '<span class="go">Ouvrir ›</span>' : '<span class="pill warn">bientôt</span>') + "</a>";
-      }).join("") + '</div><p class="small muted" style="text-align:center;margin-top:18px">Aucune donnée ne quitte ton téléphone. <a href="#reglages">Réglages</a></p>');
+      }).join("") + '</div><div class="row toggles"><button class="btn ghost small" data-toggle="theme"></button><button class="btn ghost small" data-toggle="son"></button></div>' +
+      '<p class="small muted" style="text-align:center;margin-top:14px">Aucune donnée ne quitte ton téléphone. <a href="#reglages">Réglages</a></p>' + COPY);
+    refreshToggles();
   }
+
   function viewVersBac(mode) {
     bare(false); notabs(true);
     if (mode === "quiz") return viewMixQuiz();
@@ -584,6 +604,7 @@
       '<div class="list">' +
       '<a class="item" href="#versbac-route"><span class="num">↟</span><span class="txt">Progression notion par notion<small>Étape ' + Math.min(done + 1, steps.length) + " / " + steps.length + " · valide chaque chapitre avec 80 % au quiz</small></span></a>" +
       '<a class="item" href="#versbac-quiz"><span class="num">?</span><span class="txt">Quiz mélangé<small>20 questions tirées de la Première et de la Terminale</small></span></a>' +
+      '<a class="item" href="#bacex"><span class="num">🎯</span><span class="txt">S\'entraîner sur les sujets de bac<small>Consignes, notions, calculs tirés des vrais sujets</small></span></a>' +
       '<a class="item" href="#versbac-chrono"><span class="num">⏱</span><span class="txt">Séance chronométrée<small>Le plus de bonnes réponses en 5 minutes' + (S.chrono ? " · record : " + S.chrono : "") + "</small></span></a>" +
       '<a class="item" href="#seance-TOUT"><span class="num">↻</span><span class="txt">Séance mixte<small>Flashcards à revoir puis 5 questions</small></span></a>' +
       '<a class="item" href="#bac"><span class="num">§</span><span class="txt">Sujets de bac<small>' + BAC.length + ' sujets complets avec corrigé</small></span></a></div>');
@@ -785,6 +806,555 @@
     draw();
   }
 
+  /* ---------- Préférences : thème et son (gardées même si on efface la progression) ---------- */
+  var PKEY = "revbac.pref", PR;
+  try { PR = JSON.parse(localStorage.getItem(PKEY)) || {}; } catch (e) { PR = {}; }
+  function psave() { try { localStorage.setItem(PKEY, JSON.stringify(PR)); } catch (e) {} }
+  function isDark() { return PR.theme === "dark" || (PR.theme !== "light" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches); }
+  function applyTheme() {
+    if (PR.theme === "dark" || PR.theme === "light") document.documentElement.setAttribute("data-theme", PR.theme);
+    else document.documentElement.removeAttribute("data-theme");
+    refreshToggles();
+  }
+  function refreshToggles() {
+    document.querySelectorAll("[data-toggle=theme]").forEach(function (b) { b.innerHTML = isDark() ? "☀️ Passer en mode clair" : "🌙 Passer en mode sombre"; });
+    document.querySelectorAll("[data-toggle=son]").forEach(function (b) { b.innerHTML = PR.mute ? "🔇 Son coupé · réactiver" : "🔊 Son activé · couper"; });
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest && e.target.closest("[data-toggle]");
+    if (!t) return;
+    if (t.dataset.toggle === "theme") { PR.theme = isDark() ? "light" : "dark"; psave(); applyTheme(); }
+    else { PR.mute = !PR.mute; psave(); refreshToggles(); sfx("ok"); }
+  });
+
+  /* Sons synthétisés sur le téléphone (aucun fichier, aucun réseau) */
+  var AC = null;
+  function sfx(kind) {
+    if (PR.mute) return;
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      if (AC.state === "suspended") AC.resume();
+      var seq = { ok: [[660, .07], [990, .13]], ko: [[196, .16], [147, .22]], xp: [[1175, .07]], up: [[523, .1], [659, .1], [784, .1], [1047, .3]], badge: [[784, .08], [1175, .08], [1568, .2]] }[kind] || [];
+      var t = AC.currentTime + .01;
+      seq.forEach(function (n) {
+        var o = AC.createOscillator(), g = AC.createGain();
+        o.type = kind === "ko" ? "square" : "triangle"; o.frequency.value = n[0];
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(kind === "ko" ? .06 : .16, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + n[1]);
+        o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + n[1] + .03); t += n[1] * .85;
+      });
+    } catch (e) {}
+  }
+  document.addEventListener("click", function (e) {
+    var o = e.target.closest && e.target.closest(".opt");
+    if (!o) return;
+    if (o.classList.contains("bad")) { sfx("ko"); buzz(60); } else if (o.classList.contains("good")) sfx("ok");
+  });
+  function buzz(ms) { try { if (!PR.mute && navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
+
+  /* ---------- Fenêtre glissante (lexique, notion à revoir) ---------- */
+  function sheet(title, html) {
+    var old = document.querySelector(".sheet"); if (old) old.remove();
+    var z = document.createElement("div"); z.className = "sheet";
+    z.innerHTML = '<div class="sheet-in" role="dialog" aria-label="' + esc(title.replace(/<[^>]+>/g, "")) + '"><div class="sheet-h"><b>' + title + '</b><button class="btn small ghost" data-x aria-label="Fermer">✕</button></div><div class="sheet-b"></div></div>';
+    z.querySelector(".sheet-b").innerHTML = html;
+    z.onclick = function (e) { if (e.target === z || e.target.closest("[data-x]") || e.target.closest(".sheet-b a[href^='#']")) z.remove(); };
+    window.addEventListener("hashchange", function f() { z.remove(); window.removeEventListener("hashchange", f); });
+    document.body.appendChild(z);
+    return z;
+  }
+  function chapOf(ref) { // "T3" ou "P3"
+    var L = ref.charAt(0) === "P" ? CH1 : CH, n = +ref.slice(1);
+    return L.filter(function (c) { return c.n === n; })[0];
+  }
+  function revoir(c) {
+    var z = sheet("📚 " + esc(c.lbl) + " · " + esc(c.title), '<a class="btn small" href="#' + (c.lv === "P" ? "pchap-" : "chap-") + c.n + '">Ouvrir le chapitre complet</a><div class="cours-in">' + c.cours + "</div>");
+    return z;
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-rev]");
+    if (b) { var c = chapOf(b.dataset.rev); if (c) revoir(c); }
+  });
+
+  /* ---------- Vocabulaire de gestion ---------- */
+  var LEX = window.LEXIQUE || [];
+  function norm(s) { return String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+  function lexHTML(q) {
+    var n = norm(q || "").trim();
+    var l = LEX.filter(function (x) { return !n || norm(x.t).indexOf(n) !== -1 || norm(x.d).indexOf(n) !== -1; });
+    l.sort(function (a, b) { var ia = norm(a.t).indexOf(n) === 0 ? 0 : norm(a.t).indexOf(n) !== -1 ? 1 : 2, ib = norm(b.t).indexOf(n) === 0 ? 0 : norm(b.t).indexOf(n) !== -1 ? 1 : 2; return ia - ib; });
+    if (!l.length) return '<p class="muted">Aucun mot trouvé. Essaie un mot plus court.</p>';
+    return l.map(function (x) {
+      return '<div class="lex"><b>' + esc(x.t) + "</b><p>" + esc(x.d) + '</p><div class="row">' + x.r.map(function (r) {
+        var c = chapOf(r); return c ? '<button class="chip" data-rev="' + r + '">' + esc(c.lbl) + "</button>" : "";
+      }).join("") + "</div></div>";
+    }).join("");
+  }
+  function lexique(inPage) {
+    var html = '<input class="search" type="search" placeholder="Chercher un mot : BFR, leadership, RSE…" aria-label="Chercher un mot" autocomplete="off"><p class="small muted" id="lexn">' + LEX.length + ' mots de gestion de Première et de Terminale. Touche un chapitre pour revoir la notion.</p><div class="lexl">' + lexHTML("") + "</div>";
+    var root;
+    if (inPage) { setHeader("📖 Vocabulaire de gestion", "#menu"); notabs(true); h(html); root = $main; }
+    else root = sheet("📖 Vocabulaire de gestion", html);
+    var inp = root.querySelector(".search"), list = root.querySelector(".lexl");
+    inp.oninput = function () { list.innerHTML = lexHTML(inp.value); };
+    if (!inPage) setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 250);
+  }
+  document.getElementById("lexbtn").onclick = function () { lexique(false); };
+
+  /* ---------- Jeu « Ma boîte » : la progression fait grandir l'entreprise de l'élève ---------- */
+  var GKEY = "revbac.jeu", G;
+  try { G = JSON.parse(localStorage.getItem(GKEY)) || {}; } catch (e) { G = {}; }
+  G.days = G.days || {}; G.badges = G.badges || {};
+  function gsave() { try { localStorage.setItem(GKEY, JSON.stringify(G)); } catch (e) {} }
+  var NIV = [[0, "Idée", "💡"], [80, "Start-up", "🚀"], [250, "TPE", "🏪"], [600, "PME", "🏢"], [1200, "ETI", "🏭"], [2200, "Grand groupe", "🏙️"], [3800, "Multinationale", "🌍"], [6000, "Leader mondial", "👑"]];
+  var SECTEURS = [["🍔", "Food"], ["👟", "Mode"], ["💻", "Tech"], ["🎮", "Gaming"], ["🌱", "Écolo"], ["💄", "Beauté"], ["⚽", "Sport"], ["🎧", "Musique"]];
+  function dayKey(d) { d = d || new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function streak() {
+    var n = 0, d = new Date();
+    if (!G.days[dayKey(d)]) d.setDate(d.getDate() - 1);
+    while (G.days[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  function stats() {
+    var st = { fc: 0, fcM: 0, qz: 0, qz80: 0, qz100: 0, exos: 0, bacR: 0, sujets: 0, syn: 0 }, k;
+    for (k in S.fc) { st.fc++; if ((S.fc[k].b || 0) >= 3) st.fcM++; }
+    for (k in S.quiz) { st.qz++; if (/^bx/.test(k)) continue; if (S.quiz[k] >= 80) st.qz80++; if (S.quiz[k] >= 100) st.qz100++; }
+    for (k in S.exos) if (S.exos[k]) st.exos++;
+    for (k in (S.syn || {})) if (S.syn[k]) st.syn++;
+    BAC.forEach(function (s) {
+      var Q = allQ(s), done = 0;
+      Q.forEach(function (x, i) { var v = S.bac["bac-" + s.id + "-" + i + "-R"]; if (v && v.trim().length >= 20) done++; });
+      st.bacR += done; if (done === Q.length) st.sujets++;
+    });
+    st.tle = actifs("T").every(function (c) { return (S.quiz[c.key] || 0) >= 80; });
+    st.pre = actifs("P").every(function (c) { return (S.quiz[c.key] || 0) >= 80; });
+    st.streak = streak(); st.jours = Object.keys(G.days).length; st.chrono = S.chrono || 0;
+    return st;
+  }
+  function xpCalc() {
+    var x = 0, k, v;
+    for (k in S.fc) x += 1 + Math.min(S.fc[k].b || 0, 4) * 2;
+    for (k in S.quiz) x += Math.round(S.quiz[k] / 2) + (S.quiz[k] >= 80 ? 25 : 0);
+    for (k in S.exos) if (S.exos[k]) x += 20;
+    for (k in S.bac) { v = S.bac[k]; if (typeof v === "string") { if (v.trim().length >= 20) x += 5; } else if (v === true) x += 1; }
+    for (k in (S.syn || {})) if (S.syn[k]) x += 10;
+    x += (S.chrono || 0) * 3 + Object.keys(G.days).length * 10;
+    return x;
+  }
+  function niveau(xp) {
+    var i = 0; while (i + 1 < NIV.length && xp >= NIV[i + 1][0]) i++;
+    return { i: i, nom: NIV[i][1], ico: NIV[i][2], min: NIV[i][0], max: NIV[i + 1] ? NIV[i + 1][0] : null, next: NIV[i + 1] };
+  }
+  function valeur(xp) { var e = xp * 1000; return e >= 1e6 ? (e / 1e6).toFixed(1).replace(".", ",") + " M€" : Math.round(e / 1000) + " k€"; }
+  var BADGES = [
+    ["debut", "🎬", "Premier pas", "Terminer un premier quiz", function (s) { return s.qz >= 1; }],
+    ["fc10", "🃏", "Curieux", "Réviser 10 flashcards", function (s) { return s.fc >= 10; }],
+    ["fc100", "📚", "Bosseur", "Réviser 100 flashcards", function (s) { return s.fc >= 100; }],
+    ["memo", "🧠", "Mémoire d'éléphant", "Maîtriser 50 notions (boîte 4 ou plus)", function (s) { return s.fcM >= 50; }],
+    ["q80", "🎯", "Dans le mille", "Obtenir 80 % à un quiz de chapitre", function (s) { return s.qz80 >= 1; }],
+    ["q100", "💯", "Sans faute", "Réussir un quiz à 100 %", function (s) { return s.qz100 >= 1; }],
+    ["m10", "🏅", "Chef de projet", "Valider 10 missions (chapitres)", function (s) { return s.qz80 >= 10; }],
+    ["pre", "1️⃣", "Première validée", "Valider tous les chapitres de Première", function (s) { return s.pre; }],
+    ["tle", "🎓", "Prêt pour le bac", "Valider tous les chapitres de Terminale", function (s) { return s.tle; }],
+    ["exo5", "✍️", "Stagiaire modèle", "Terminer 5 exercices", function (s) { return s.exos >= 5; }],
+    ["bac1", "§", "Consultant junior", "Rédiger une première réponse de bac", function (s) { return s.bacR >= 1; }],
+    ["bacS", "💼", "Mission de conseil", "Traiter un sujet de bac en entier", function (s) { return s.sujets >= 1; }],
+    ["bac3", "🏆", "Cabinet de conseil", "Traiter 3 sujets de bac en entier", function (s) { return s.sujets >= 3; }],
+    ["st3", "🔥", "En feu", "Réviser 3 jours d'affilée", function (s) { return s.streak >= 3; }],
+    ["st7", "⚡", "Inarrêtable", "Réviser 7 jours d'affilée", function (s) { return s.streak >= 7; }],
+    ["st30", "🌟", "Légende", "Réviser 30 jours d'affilée", function (s) { return s.streak >= 30; }],
+    ["chr", "⏱️", "Rapide", "Faire 10 bonnes réponses en 5 minutes", function (s) { return s.chrono >= 10; }],
+    ["syn", "🔗", "Connecté", "Découvrir 5 ponts du parcours synaptique", function (s) { return s.syn >= 5; }]
+  ];
+  var pend = 0, pendT = null;
+  function game() {
+    G.days[dayKey()] = 1;
+    var xp = xpCalc();
+    if (G.xp == null) { G.xp = xp; BADGES.forEach(function (b) { if (b[4](stats())) G.badges[b[0]] = G.badges[b[0]] || dayKey(); }); gsave(); return; }
+    var d = xp - G.xp, avant = niveau(G.xp), apres = niveau(xp);
+    G.xp = xp;
+    var st = stats(), nouveaux = BADGES.filter(function (b) { return !G.badges[b[0]] && b[4](st); });
+    nouveaux.forEach(function (b) { G.badges[b[0]] = dayKey(); });
+    gsave();
+    if (d > 0) { pend += d; clearTimeout(pendT); pendT = setTimeout(function () { toast("+" + pend + " XP", "xp"); sfx("xp"); pend = 0; }, 700); }
+    nouveaux.forEach(function (b, i) { setTimeout(function () { toast(b[1] + " Badge débloqué : " + b[2], "badge"); sfx("badge"); }, 1200 + i * 1400); });
+    if (apres.i > avant.i) setTimeout(function () { levelUp(apres); }, 900);
+  }
+  function toast(msg, kind) {
+    var t = document.createElement("div"); t.className = "toast " + (kind || ""); t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(function () { t.classList.add("out"); }, 2200); setTimeout(function () { t.remove(); }, 2700);
+  }
+  function confetti() {
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var box = document.createElement("div"); box.className = "confetti";
+    var col = ["#D6336C", "#1E7F72", "#E3B564", "#7B61FF", "#FF8A3D", "#2FB5E8"];
+    for (var i = 0; i < 60; i++) {
+      var p = document.createElement("i");
+      p.style.left = Math.random() * 100 + "%"; p.style.background = col[i % col.length];
+      p.style.animationDelay = (Math.random() * .5) + "s"; p.style.animationDuration = (1.6 + Math.random() * 1.2) + "s";
+      p.style.transform = "rotate(" + Math.random() * 360 + "deg)";
+      box.appendChild(p);
+    }
+    document.body.appendChild(box); setTimeout(function () { box.remove(); }, 3500);
+  }
+  function levelUp(n) {
+    sfx("up"); buzz(120); confetti();
+    var z = sheet("Niveau supérieur !", '<div class="lvlup"><div class="big">' + n.ico + "</div><h2>" + esc(G.nom || "Ta boîte") + " devient " + n.nom + " !</h2><p>Valeur de l'entreprise : <b>" + valeur(G.xp) + "</b></p>" +
+      (n.next ? '<p class="small muted">Prochain cap : ' + n.next[2] + " " + n.next[1] + " à " + n.next[0] + " XP.</p>" : '<p class="small muted">Tu as atteint le sommet. Bravo !</p>') +
+      '<a class="btn" href="#boite">Voir mon tableau de bord</a></div>');
+    return z;
+  }
+  function viewBoite(mode) {
+    setHeader("🏢 Ma boîte", "#menu"); notabs(true);
+    if (!G.nom || mode === "creer") return viewCreer();
+    var xp = G.xp != null ? G.xp : xpCalc(), n = niveau(xp), st = stats();
+    var pct = n.max ? Math.round(100 * (xp - n.min) / (n.max - n.min)) : 100;
+    var steps = routeSteps(), done = steps.filter(function (c) { return (S.quiz[c.key] || 0) >= 80; }).length;
+    var cur = steps.filter(function (c) { return (S.quiz[c.key] || 0) < 80; })[0];
+    var out = '<div class="boite-hero"><div class="av">' + esc(G.ico || "🚀") + '</div><div class="bh"><small>' + esc(G.secteur || "") + '</small><h2>' + esc(G.nom) + '</h2><span class="lvl">' + n.ico + " " + n.nom + "</span></div>" +
+      '<div class="val"><small>Valeur de ta boîte</small><b>' + valeur(xp) + '</b></div>' +
+      '<div class="xpbar"><i style="width:' + pct + '%"></i></div><p class="small">' + xp + " XP" + (n.next ? " · encore " + (n.max - xp) + " XP pour devenir " + n.next[2] + " " + n.next[1] : " · niveau maximum") + "</p></div>";
+    out += '<div class="kpis">' +
+      kpi("🔥", st.streak, st.streak > 1 ? "jours d'affilée" : "jour d'affilée") +
+      kpi("✅", done + "/" + steps.length, "missions validées") +
+      kpi("💼", st.sujets + "/" + BAC.length, "sujets de bac traités") +
+      kpi("🧠", st.fcM, "notions maîtrisées") + "</div>";
+    if (cur) out += '<a class="mission-next" href="#' + (cur.lv === "P" ? "pchap-" : "chap-") + cur.n + '-quiz"><small>Ta prochaine mission</small><b>' + esc(cur.title) + '</b><span>' + esc(cur.lbl) + " · réussis le quiz à 80 % pour la valider ›</span></a>";
+    else out += '<a class="mission-next" href="#bac"><small>Toutes les missions sont validées</small><b>Passe aux missions de conseil : les sujets de bac</b><span>Ouvrir les sujets ›</span></a>';
+    out += '<div class="theme-h">Badges · ' + Object.keys(G.badges).length + "/" + BADGES.length + '</div><div class="badges">' + BADGES.map(function (b) {
+      var on = !!G.badges[b[0]];
+      return '<div class="badge' + (on ? " on" : "") + '" title="' + esc(b[3]) + '"><span>' + b[1] + "</span><b>" + esc(b[2]) + "</b><small>" + esc(b[3]) + "</small></div>";
+    }).join("") + "</div>";
+    out += '<div class="theme-h">Missions</div>' + ["P", "T"].map(function (lv) {
+      var L = actifs(lv);
+      return '<details class="fold card"><summary>' + (lv === "P" ? "Première" : "Terminale") + " · " + L.filter(function (c) { return (S.quiz[c.key] || 0) >= 80; }).length + "/" + L.length + " validées</summary>" +
+        '<div class="list">' + L.map(function (c) {
+          var sc = S.quiz[c.key], ok = (sc || 0) >= 80;
+          return '<a class="item" href="#' + (lv === "P" ? "pchap-" : "chap-") + c.n + '"><span class="num">' + (ok ? "✓" : c.n) + '</span><span class="txt">' + esc(c.title) + "<small>" + (sc != null ? "meilleur score " + sc + " %" : "pas encore tentée") + "</small></span></a>";
+        }).join("") + "</div></details>";
+    }).join("");
+    out += '<details class="fold card"><summary>Comment gagner de l\'XP ?</summary><ul class="small">' +
+      "<li>Chaque jour où tu révises : +10 XP</li><li>Flashcard révisée : +1 XP, puis +2 XP à chaque boîte gagnée</li><li>Quiz de chapitre : la moitié de ton meilleur score, +25 XP bonus à 80 %</li>" +
+      "<li>Exercice terminé : +20 XP</li><li>Question de bac rédigée : +5 XP par partie D, R, P (20 caractères minimum)</li><li>Pont du parcours synaptique : +10 XP</li><li>Record en séance chronométrée : +3 XP par bonne réponse</li></ul></details>" +
+      '<div class="row" style="justify-content:center;margin-top:10px"><a class="btn ghost small" href="#boite-creer">Modifier ma boîte</a></div>' +
+      '<p class="small muted" style="text-align:center">Tout reste sur ce téléphone : pas de compte, pas de classement.</p>';
+    h(out);
+    function kpi(i, v, l) { return '<div class="kpi"><span>' + i + "</span><b>" + v + "</b><small>" + l + "</small></div>"; }
+  }
+  function viewCreer() {
+    setHeader(G.nom ? "Modifier ma boîte" : "Crée ta boîte", G.nom ? "#boite" : "#menu"); notabs(true);
+    var sel = G.ico || "🚀";
+    h('<div class="card creer"><h2>' + (G.nom ? "Ta boîte" : "Tu es chef d'entreprise !") + "</h2>" +
+      (G.nom ? "" : "<p>Chaque chapitre révisé est une mission. Plus tu réussis, plus ton entreprise grandit : de l'idée à la start-up, puis jusqu'au leader mondial.</p>") +
+      '<label class="small"><b>Nom de ton entreprise</b><input id="nom" maxlength="28" placeholder="Ex. Pixel &amp; Co" value="' + esc(G.nom || "") + '"></label>' +
+      '<p class="small"><b>Ton secteur</b></p><div class="secteurs">' + SECTEURS.map(function (s) {
+        return '<button class="sect' + (G.ico === s[0] ? " on" : "") + '" data-i="' + s[0] + '" data-s="' + s[1] + '"><span>' + s[0] + "</span>" + s[1] + "</button>";
+      }).join("") + '</div><button class="btn block big" id="go">' + (G.nom ? "Enregistrer" : "Créer ma boîte 🚀") + '</button><p class="small muted" id="err"></p></div>');
+    var sec = G.secteur || "";
+    $main.querySelectorAll(".sect").forEach(function (b) {
+      b.onclick = function () { $main.querySelectorAll(".sect").forEach(function (o) { o.classList.remove("on"); }); b.classList.add("on"); sel = b.dataset.i; sec = b.dataset.s; };
+    });
+    document.getElementById("go").onclick = function () {
+      var nom = document.getElementById("nom").value.trim();
+      if (!nom) { document.getElementById("err").textContent = "Donne un nom à ton entreprise."; return; }
+      if (!sec) { document.getElementById("err").textContent = "Choisis un secteur."; return; }
+      var first = !G.nom; G.nom = nom; G.ico = sel; G.secteur = sec; gsave();
+      if (first) { confetti(); sfx("up"); }
+      if (location.hash === "#boite") viewBoite(); else location.hash = "#boite";
+    };
+  }
+
+  /* ---------- Suggérer une amélioration : formulaire → PDF (rien n'est envoyé par l'appli) ---------- */
+  var lastHash = "#menu";
+  window.addEventListener("hashchange", function (e) {
+    var prev = (e.oldURL || "").split("#")[1];
+    if (prev != null && !/^avis/.test(prev) && prev !== "") lastHash = "#" + prev;
+  });
+  var ONGLETS = { cours: "Cours", carte: "Carte mentale", flash: "Flashcards", flashcards: "Flashcards", quiz: "Quiz" };
+  function lieu(hash) {
+    var p = String(hash || "").replace(/^#/, "").split("-"), c, s;
+    switch (p[0]) {
+      case "menu": return "Menu principal";
+      case "boite": return "Ma boîte (tableau de bord)";
+      case "lexique": return "Vocabulaire de gestion";
+      case "premiere": return "Première · liste des chapitres";
+      case "accueil": return "Terminale · accueil";
+      case "chapitres": return "Terminale · liste des chapitres";
+      case "pchap": case "chap":
+        c = chapOf((p[0] === "pchap" ? "P" : "T") + p[1]);
+        return c ? (p[0] === "pchap" ? "Première" : "Terminale") + " · Ch. " + c.n + " " + c.title + (p[2] ? " · " + (ONGLETS[p[2]] || p[2]) : "") : "Chapitre";
+      case "exos": return "Exercices express · liste";
+      case "exo": return "Exercice " + p[1];
+      case "bac":
+        if (!p[1]) return "Sujets de bac · liste";
+        s = BAC.filter(function (x) { return x.id === p[1]; })[0];
+        if (!s) return "Sujets de bac";
+        if (p[2] == null || p[2] === "") return "Sujet de bac " + s.titre + " (" + s.session + ")";
+        var it = allQ(s)[+p[2]];
+        return "Sujet de bac " + s.titre + " (" + s.session + ") · question " + (it ? it.q.id : +p[2] + 1);
+      case "calculs": return "Calculs de gestion" + (p[1] ? " · " + p[1] : "");
+      case "methode": return "Méthode DRP";
+      case "reglages": return "Réglages";
+      case "synapse": return "Parcours synaptique" + (p[1] ? " · " + p[1] : "");
+      case "versbac": return "En route pour le bac" + (p[1] ? " · " + p[1] : "");
+      case "seance": return "Séance du jour";
+      default: return "Autre";
+    }
+  }
+  function pagesList() {
+    var l = [["#menu", "Menu principal"], ["#boite", "Ma boîte (tableau de bord)"], ["#lexique", "Vocabulaire de gestion"]];
+    actifs("P").forEach(function (c) { l.push(["#pchap-" + c.n, "Première · Ch. " + c.n + " " + c.title]); });
+    actifs("T").forEach(function (c) { l.push(["#chap-" + c.n, "Terminale · Ch. " + c.n + " " + c.title]); });
+    l.push(["#exos", "Exercices express"]);
+    BAC.forEach(function (s) { l.push(["#bac-" + s.id, "Sujet de bac " + s.titre + " (" + s.session + ")"]); });
+    l.push(["#calculs", "Calculs de gestion"], ["#methode", "Méthode DRP"], ["#synapse", "Parcours synaptique"], ["#versbac", "En route pour le bac"], ["#reglages", "Réglages"], ["#autre", "Autre / toute l'application"]);
+    return l;
+  }
+  function detailsFor(hash) { // partie précise selon la page choisie
+    var p = hash.replace(/^#/, "").split("-");
+    if (p[0] === "chap" || p[0] === "pchap") return ["Cours", "Carte mentale", "Flashcards", "Quiz"];
+    if (p[0] === "bac" && p[1]) { var s = BAC.filter(function (x) { return x.id === p[1]; })[0]; if (s) return ["Présentation du sujet"].concat(allQ(s).map(function (x) { return "Question " + x.q.id; })); }
+    if (p[0] === "exos") return EXOS.map(function (e) { return "Exercice " + e.n + " · " + e.title; });
+    return [];
+  }
+  var AV = null;
+  function viewAvis(step) {
+    setHeader("💬 Suggérer une amélioration", lastHash); notabs(true);
+    if (!AV || step === "nouveau") {
+      var base = lastHash.replace(/^(#(?:p?chap-\d+|bac-[a-z_]+)).*$/, "$1");
+      var known = pagesList().some(function (x) { return x[0] === base; });
+      AV = { page: known ? base : "#autre", lieu: lieu(lastHash), detail: "", type: "", os: /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) && "ontouchend" in document ? "iOS" : /Android/.test(navigator.userAgent) ? "Android" : "", precis: "", msg: "" };
+      var tab = lastHash.split("-")[2];
+      if (tab && ONGLETS[tab]) AV.detail = ONGLETS[tab];
+      var m = lastHash.match(/^#bac-[a-z_]+-(\d+)/);
+      if (m) { var s = BAC.filter(function (x) { return x.id === lastHash.split("-")[1]; })[0]; if (s && allQ(s)[+m[1]]) AV.detail = "Question " + allQ(s)[+m[1]].q.id; }
+    }
+    if (step === "relire") return avisRelire();
+    if (step === "pdf") return avisPdf();
+    var det = detailsFor(AV.page);
+    h('<div class="card"><p>Tu as repéré une erreur ou tu as une idée pour améliorer l\'appli ? Explique-la ici. Le formulaire crée un <b>PDF</b> que tu enverras par mail.</p></div>' +
+      '<div class="card form">' +
+      '<label><b>1. Page concernée</b><select id="page">' + pagesList().map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === AV.page ? " selected" : "") + ">" + esc(x[1]) + "</option>"; }).join("") + "</select></label>" +
+      '<p class="small muted">Dernière page ouverte : ' + esc(AV.lieu) + "</p>" +
+      (det.length ? '<label><b>2. Partie précise</b><select id="detail"><option value="">Toute la page</option>' + det.map(function (d) { return "<option" + (d === AV.detail ? " selected" : "") + ">" + esc(d) + "</option>"; }).join("") + "</select></label>" : "") +
+      '<label><b>' + (det.length ? "3" : "2") + '. Élément précis (facultatif)</b><input id="precis" maxlength="160" placeholder="Ex. flashcard « BFR », réponse B du quiz, 2e paragraphe…" value="' + esc(AV.precis) + '"></label>' +
+      '<p><b>Type de demande</b></p><div class="choix" id="type">' + [["Erreur à corriger", "🐞"], ["Idée d'amélioration", "💡"], ["Je ne comprends pas", "😕"], ["Autre", "✨"]].map(function (t) {
+        return '<button type="button" class="sect' + (AV.type === t[0] ? " on" : "") + '" data-v="' + t[0] + '"><span>' + t[1] + "</span>" + t[0] + "</button>";
+      }).join("") + "</div>" +
+      '<p><b>Ton téléphone</b></p><div class="choix deux" id="os">' + [["Android", "🤖"], ["iOS", "🍏"]].map(function (t) {
+        return '<button type="button" class="sect' + (AV.os === t[0] ? " on" : "") + '" data-v="' + t[0] + '"><span>' + t[1] + "</span>" + (t[0] === "iOS" ? "iOS (iPhone)" : "Android") + "</button>";
+      }).join("") + "</div>" +
+      '<label><b>Ton message</b><textarea id="msg" maxlength="3000" placeholder="Décris précisément ce que tu veux voir corrigé ou ajouté.">' + esc(AV.msg) + "</textarea></label>" +
+      '<p class="small muted">N\'écris ni ton nom ni d\'information personnelle : ce n\'est pas nécessaire.</p>' +
+      '<p class="err small" id="err"></p><button class="btn block big" id="relire">Relire ma demande</button></div>');
+    var pg = document.getElementById("page");
+    pg.onchange = function () { save1(); AV.page = pg.value; AV.detail = ""; AV.lieu = lieu(pg.value); viewAvis("form"); };
+    ["type", "os"].forEach(function (k) {
+      document.getElementById(k).querySelectorAll("button").forEach(function (b) {
+        b.onclick = function () { AV[k] = b.dataset.v; this.parentNode.querySelectorAll("button").forEach(function (o) { o.classList.toggle("on", o === b); }); };
+      });
+    });
+    function save1() {
+      var d = document.getElementById("detail"); AV.detail = d ? d.value : "";
+      AV.precis = document.getElementById("precis").value.trim(); AV.msg = document.getElementById("msg").value;
+    }
+    document.getElementById("relire").onclick = function () {
+      save1();
+      var e = !AV.type ? "Choisis le type de demande." : !AV.os ? "Indique si ton téléphone est Android ou iOS." : AV.msg.trim().length < 10 ? "Écris ton message (10 caractères au moins)." : "";
+      if (e) { document.getElementById("err").textContent = e; return; }
+      location.hash = "#avis-relire";
+    };
+  }
+  function avisLignes() {
+    var pl = pagesList().filter(function (x) { return x[0] === AV.page; })[0];
+    return [["Page concernée", pl ? pl[1] : "Autre"], ["Partie précise", AV.detail || "Toute la page"], ["Élément précis", AV.precis || "—"], ["Type de demande", AV.type], ["Téléphone", AV.os === "iOS" ? "iOS (iPhone)" : "Android"], ["Dernière page ouverte", AV.lieu]];
+  }
+  function avisRelire() {
+    if (!AV || !AV.msg) { location.hash = "#avis"; return; }
+    h('<div class="card"><h2>Relis ta demande</h2><dl class="recap">' + avisLignes().map(function (l) { return "<dt>" + esc(l[0]) + "</dt><dd>" + esc(l[1]) + "</dd>"; }).join("") +
+      "<dt>Message</dt><dd class=\"msg\">" + esc(AV.msg).replace(/\n/g, "<br>") + '</dd></dl></div><div class="row"><a class="btn ghost" href="#avis-form">✏️ Modifier</a><a class="btn" href="#avis-pdf" style="flex:1">✅ Valider et créer le PDF</a></div>');
+  }
+  function avisPdf() {
+    if (!AV || !AV.msg) { location.hash = "#avis"; return; }
+    var d = new Date(), date = ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2) + "/" + d.getFullYear() + " à " + ("0" + d.getHours()).slice(-2) + " h " + ("0" + d.getMinutes()).slice(-2);
+    var L = [{ t: "Shift Core · UPGRADE LOG", s: 18, b: 1 }, { t: "En route pour le bac Management · version " + VERSION_APP, s: 11 }, { t: "Demande créée le " + date, s: 11 }, { t: "", s: 8 }];
+    avisLignes().forEach(function (l) { L.push({ t: l[0], s: 10.5, b: 1 }); L.push({ t: l[1], s: 11 }); L.push({ t: "", s: 4 }); });
+    L.push({ t: "Message", s: 10.5, b: 1 });
+    AV.msg.split(/\r?\n/).forEach(function (para) { L.push({ t: para, s: 11 }); });
+    L.push({ t: "", s: 10 }, { t: "© 2026 Shift Core – Tous droits réservés", s: 9 });
+    var blob = new Blob([pdfMake(L)], { type: "application/pdf" });
+    var nom = "UPGRADE-LOG-" + d.getFullYear() + ("0" + (d.getMonth() + 1)).slice(-2) + ("0" + d.getDate()).slice(-2) + "-" + ("0" + d.getHours()).slice(-2) + ("0" + d.getMinutes()).slice(-2) + ".pdf";
+    var url = URL.createObjectURL(blob), file = null;
+    try { file = new File([blob], nom, { type: "application/pdf" }); } catch (e) {}
+    var canShare = file && navigator.canShare && navigator.canShare({ files: [file] });
+    var MAIL = "laurentbataille.sgi" + "@" + "gmail.com", OBJ = "UPGRADE LOG";
+    h('<div class="card" style="text-align:center"><div style="font-size:52px">📄</div><h2>Ton PDF est prêt</h2><p class="small muted">' + esc(nom) + "</p>" +
+      '<div class="row" style="justify-content:center">' + (canShare ? '<button class="btn" id="share">📤 Partager le PDF</button>' : "") + '<a class="btn ' + (canShare ? "ghost" : "") + '" href="' + url + '" download="' + nom + '">⬇️ Télécharger le PDF</a></div></div>' +
+      '<div class="card"><h2>Envoie-le par mail</h2><ol class="small"><li>Ouvre ta messagerie (bouton ci-dessous).</li><li>Destinataire : <b class="sel">' + MAIL + '</b> <button class="chip" data-copy="' + MAIL + '">Copier</button></li>' +
+      '<li>Objet, à écrire exactement : <b class="sel">' + OBJ + '</b> <button class="chip" data-copy="' + OBJ + '">Copier</button></li><li>Ajoute le PDF en pièce jointe, puis envoie.</li></ol>' +
+      '<p class="small muted">Sans l\'objet « ' + OBJ + ' », ta demande risque de ne pas arriver.</p>' +
+      '<a class="btn block" href="mailto:' + MAIL + "?subject=" + encodeURIComponent(OBJ) + "&body=" + encodeURIComponent("Bonjour,\n\nVous trouverez ma demande d'amélioration en pièce jointe (PDF).\n") + '">✉️ Ouvrir ma messagerie</a></div>' +
+      '<div class="row" style="justify-content:center"><a class="btn ghost small" href="#avis-nouveau">Nouvelle demande</a><a class="btn ghost small" href="' + lastHash + '">Revenir où j\'étais</a></div>');
+    var sh = document.getElementById("share");
+    if (sh) sh.onclick = function () { navigator.share({ files: [file], title: OBJ, text: OBJ }).catch(function () {}); };
+    $main.querySelectorAll("[data-copy]").forEach(function (b) {
+      b.onclick = function () {
+        var v = b.dataset.copy;
+        (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () { b.textContent = "Copié ✓"; }, function () { b.textContent = "Sélectionne le texte"; });
+      };
+    });
+  }
+  /* PDF minimal (texte, police Helvetica) écrit directement sur le téléphone */
+  var WIN = { "€": 128, "‚": 130, "ƒ": 131, "„": 132, "…": 133, "†": 134, "‡": 135, "ˆ": 136, "‰": 137, "Š": 138, "‹": 139, "Œ": 140, "Ž": 142, "‘": 145, "’": 146, "“": 147, "”": 148, "•": 149, "–": 150, "—": 151, "˜": 152, "™": 153, "š": 154, "›": 155, "œ": 156, "ž": 158, "Ÿ": 159 };
+  function winAnsi(str) {
+    var o = "";
+    for (var i = 0; i < str.length; i++) {
+      var ch = str.charAt(i), c = str.charCodeAt(i);
+      if (WIN[ch]) o += String.fromCharCode(WIN[ch]);
+      else if (c === 9) o += "    ";
+      else if (c >= 32 && c < 127 || c >= 160 && c < 256) o += ch;
+      else if (c >= 0xD800 && c < 0xDC00) i++; // émoji : ignoré
+      else if (c !== 0xFE0F && c !== 0x200D) o += "?";
+    }
+    return o;
+  }
+  function pdfWrap(t, size, width) {
+    var max = Math.max(10, Math.floor(width / (size * 0.5))), out = [], words = t.split(" "), line = "";
+    words.forEach(function (w) {
+      while (w.length > max) { if (line) { out.push(line); line = ""; } out.push(w.slice(0, max)); w = w.slice(max); }
+      if ((line + (line ? " " : "") + w).length > max) { out.push(line); line = w; } else line += (line ? " " : "") + w;
+    });
+    out.push(line);
+    return out;
+  }
+  function pdfMake(lines) {
+    var W = 595, H = 842, M = 56, pages = [], cur = [], y = H - M;
+    lines.forEach(function (l) {
+      pdfWrap(winAnsi(l.t), l.s, W - 2 * M).forEach(function (t) {
+        var lh = l.s * 1.45;
+        if (y - lh < M) { pages.push(cur); cur = []; y = H - M; }
+        y -= lh;
+        if (t) cur.push("BT /" + (l.b ? "F2" : "F1") + " " + l.s + " Tf " + M + " " + y.toFixed(1) + " Td (" + t.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)") + ") Tj ET");
+      });
+    });
+    pages.push(cur);
+    var objs = [], kids = [];
+    objs[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+    objs[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+    objs[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+    pages.forEach(function (pg, i) {
+      var po = 5 + i * 2, co = po + 1, stream = pg.join("\n");
+      kids.push(po + " 0 R");
+      objs[po] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + W + " " + H + "] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents " + co + " 0 R >>";
+      objs[co] = "<< /Length " + stream.length + " >>\nstream\n" + stream + "\nendstream";
+    });
+    objs[2] = "<< /Type /Pages /Kids [" + kids.join(" ") + "] /Count " + pages.length + " >>";
+    var out = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n", off = [];
+    for (var i = 1; i < objs.length; i++) { off[i] = out.length; out += i + " 0 obj\n" + objs[i] + "\nendobj\n"; }
+    var xref = out.length;
+    out += "xref\n0 " + objs.length + "\n0000000000 65535 f \n";
+    for (i = 1; i < objs.length; i++) out += ("000000000" + off[i]).slice(-10) + " 00000 n \n";
+    out += "trailer\n<< /Size " + objs.length + " /Root 1 0 R /Info << /Title (UPGRADE LOG) /Producer (Shift Core) >> >>\nstartxref\n" + xref + "\n%%EOF";
+    var bytes = new Uint8Array(out.length);
+    for (i = 0; i < out.length; i++) bytes[i] = out.charCodeAt(i) & 255;
+    return bytes;
+  }
+
+  /* ---------- S'entraîner à partir des sujets de bac ---------- */
+  var BCH = window.BAC_CH || {};
+  var FAM = [ // verbe de consigne -> ligne du tableau VERBES
+    [/^(identifier|repérer|relever|retrouver|détecter)/i, 0], [/^(présenter|décrire|préciser)/i, 1], [/^(caractériser|qualifier|classer|distinguer)/i, 2],
+    [/^expliquer/i, 3], [/^analyser/i, 4], [/^(montrer|démontrer|souligner)/i, 5], [/^justifier/i, 6], [/^comparer/i, 7], [/^(calculer|mesurer)/i, 8],
+    [/^(proposer|conclure)/i, 9], [/^(discuter|apprécier|évaluer|commenter)/i, 10]
+  ];
+  function verbeDe(q) {
+    var t = q.replace(/^(en une quinzaine de lignes|à partir de vos connaissances|à travers [^,]*|en vous appuyant[^,]*|en vous inspirant[^,]*|de façon[^,]*|et en structurant[^,]*|minimum|et de manière structurée|structurées et argumentées|et à l.aide de[^,]*|[,\s])+/i, "");
+    var w = t.split(/[\s,]/)[0];
+    for (var i = 0; i < FAM.length; i++) if (FAM[i][0].test(w)) return { mot: w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(), fam: FAM[i][1] };
+    return null;
+  }
+  function bacItems() {
+    var l = [];
+    BAC.forEach(function (s) {
+      allQ(s).forEach(function (x, i) { l.push({ s: s, i: i, q: x.q, ch: (BCH[s.id] || [])[i] || null }); });
+    });
+    return l;
+  }
+  function estCalcul(q) { return /calcul|taux|FRNG|seuils? de rentabilité|coût de revient|montant/i.test(q); }
+  function ref(it) { return esc(it.s.titre) + " · " + esc(it.s.session) + " · question " + esc(it.q.id); }
+  function lienQ(it) { return '<a class="btn ghost small" href="#bac-' + it.s.id + "-" + it.i + '">Voir la question et son corrigé ›</a>'; }
+  function viewBacEx(mode) {
+    notabs(true);
+    if (mode === "consigne") return bxConsigne();
+    if (mode === "notion") return bxNotion();
+    if (mode === "chap") return bxChap();
+    if (mode === "calc") return bxCalc();
+    setHeader("🎯 S'entraîner sur les sujets", "#bac");
+    var all = bacItems();
+    h('<div class="card"><p>Des entraînements construits à partir des <b>' + all.length + ' questions</b> des ' + BAC.length + ' sujets de bac de l\'appli.</p></div><div class="list">' +
+      '<a class="item" href="#bacex-consigne"><span class="num">🔍</span><span class="txt">Décode la consigne<small>10 vraies questions de bac : que te demande le verbe ?' + (S.quiz["bx-consigne"] != null ? " · record " + S.quiz["bx-consigne"] + " %" : "") + "</small></span></a>" +
+      '<a class="item" href="#bacex-notion"><span class="num">🧩</span><span class="txt">Quelle notion ?<small>10 questions de bac : retrouve le chapitre à mobiliser' + (S.quiz["bx-notion"] != null ? " · record " + S.quiz["bx-notion"] + " %" : "") + "</small></span></a>" +
+      '<a class="item" href="#bacex-chap"><span class="num">📚</span><span class="txt">Questions de bac par chapitre<small>Révise un chapitre avec les questions tombées au bac</small></span></a>' +
+      '<a class="item" href="#bacex-calc"><span class="num">%</span><span class="txt">Les calculs des sujets de bac<small>' + all.filter(function (x) { return estCalcul(x.q.q); }).length + " questions de calcul avec leur corrigé</small></span></a></div>" +
+      '<p class="small muted">Le rattachement d\'une question à un chapitre est proposé par l\'appli à partir des mots-clés de la question : une question peut mobiliser plusieurs chapitres.</p>');
+  }
+  function bxConsigne() {
+    setHeader("🔍 Décode la consigne", "#bacex");
+    var items = shuffle(bacItems().filter(function (x) { return verbeDe(x.q.q); })).slice(0, 10).map(function (x) {
+      var v = verbeDe(x.q.q), opts = [v.fam].concat(shuffle(VERBES.map(function (_, i) { return i; }).filter(function (i) { return i !== v.fam; })).slice(0, 3));
+      return { q: { q: "« " + x.q.q + " »\nCe que le verbe « " + v.mot + " » te demande :", options: opts.map(function (i) { return VERBES[i][1]; }), correct: 0 },
+        c: { lbl: ref(x) }, after: '<p class="small" style="margin-top:8px"><b>' + VERBES[v.fam][0] + "</b> : " + VERBES[v.fam][1] + "</p>" + lienQ(x) + (x.ch ? ' <button class="btn ghost small" data-rev="' + x.ch + '">📚 Revoir la notion</button>' : "") };
+    });
+    h('<div id="qz"></div>');
+    quiz(items, document.getElementById("qz"), "bx-consigne");
+  }
+  function bxNotion() {
+    setHeader("🧩 Quelle notion ?", "#bacex");
+    var refs = actifs("P").map(function (c) { return "P" + c.n; }).concat(actifs("T").map(function (c) { return "T" + c.n; }));
+    var items = shuffle(bacItems().filter(function (x) { return x.ch && chapOf(x.ch); })).slice(0, 10).map(function (x) {
+      var opts = [x.ch].concat(shuffle(refs.filter(function (r) { return r !== x.ch; })).slice(0, 3));
+      return { q: { q: "« " + x.q.q + " »\nQuel chapitre dois-tu surtout mobiliser ?", options: opts.map(function (r) { var c = chapOf(r); return c.lbl + " · " + c.title; }), correct: 0 },
+        c: { lbl: ref(x) }, after: lienQ(x) + ' <button class="btn ghost small" data-rev="' + x.ch + '">📚 Revoir la notion</button>' };
+    });
+    h('<div id="qz"></div>');
+    quiz(items, document.getElementById("qz"), "bx-notion");
+  }
+  function bxChap() {
+    setHeader("📚 Questions de bac par chapitre", "#bacex");
+    var all = bacItems(), out = '<p class="small muted">Touche une question pour l\'ouvrir avec ses documents et son corrigé.</p>';
+    [["P", "Première"], ["T", "Terminale"]].forEach(function (lv) {
+      out += '<div class="theme-h">' + lv[1] + "</div>";
+      actifs(lv[0]).forEach(function (c) {
+        var l = all.filter(function (x) { return x.ch === lv[0] + c.n; });
+        if (!l.length) return;
+        out += '<details class="fold card"><summary>' + esc(c.lbl) + " · " + esc(c.title) + " (" + l.length + ")</summary>" +
+          '<button class="btn ghost small" data-rev="' + lv[0] + c.n + '">📚 Revoir le cours</button><div class="list">' + l.map(function (x) {
+            return '<a class="item" href="#bac-' + x.s.id + "-" + x.i + '"><span class="num">' + esc(x.q.id) + '</span><span class="txt">' + esc(x.q.q) + "<small>" + esc(x.s.titre) + " · " + esc(x.s.session) + "</small></span></a>";
+          }).join("") + "</div></details>";
+      });
+    });
+    var nc = all.filter(function (x) { return !x.ch; });
+    out += '<details class="fold card"><summary>Questions transversales (' + nc.length + ')</summary><div class="list">' + nc.map(function (x) {
+      return '<a class="item" href="#bac-' + x.s.id + "-" + x.i + '"><span class="num">' + esc(x.q.id) + '</span><span class="txt">' + esc(x.q.q) + "<small>" + esc(x.s.titre) + " · " + esc(x.s.session) + "</small></span></a>";
+    }).join("") + "</div></details>";
+    h(out);
+  }
+  function bxCalc() {
+    setHeader("% Les calculs du bac", "#bacex");
+    var all = bacItems().filter(function (x) { return estCalcul(x.q.q); });
+    var G2 = [["Équilibre financier (FRNG, BFR, trésorerie)", /FRNG|fonds de roulement|BFR|trésorerie|autonomie|endettement/i], ["Coûts, marges et seuil de rentabilité", /co[uû]t|marge|seuil|profitabilité/i],
+      ["Valeur ajoutée et résultats", /valeur ajoutée|résultat/i], ["Chiffre d'affaires, parts et taux d'évolution", /chiffre d.affaires|part|taux|évolution|ventes/i], ["Autres calculs", /./]];
+    var used = {}, out = '<p class="small muted">Entraîne-toi : écris la formule, pose le calcul, donne le résultat avec son unité, puis interprète-le. Compare ensuite avec le corrigé.</p><a class="btn ghost small" href="#calculs">Réviser les formules</a>';
+    G2.forEach(function (g) {
+      var l = all.filter(function (x) { var k = x.s.id + x.i; if (used[k] || !g[1].test(x.q.q)) return false; used[k] = 1; return true; });
+      if (!l.length) return;
+      out += '<div class="theme-h">' + g[0] + " (" + l.length + ')</div><div class="list">' + l.map(function (x) {
+        return '<a class="item" href="#bac-' + x.s.id + "-" + x.i + '"><span class="num">' + esc(x.q.id) + '</span><span class="txt">' + esc(x.q.q) + "<small>" + esc(x.s.titre) + " · " + esc(x.s.session) + "</small></span></a>";
+      }).join("") + "</div>";
+    });
+    h(out);
+  }
+
   /* ---------- Routeur ---------- */
   function route() {
     var p = (location.hash || "#").slice(1).split("-");
@@ -792,6 +1362,10 @@
     switch (p[0]) {
       case "": viewSplash(); break;
       case "menu": viewMenu(); break;
+      case "boite": viewBoite(p[1]); break;
+      case "lexique": lexique(true); break;
+      case "avis": viewAvis(p[1]); break;
+      case "bacex": viewBacEx(p[1]); break;
       case "premiere": viewChapitres("P"); break;
       case "pchap": viewChap(+p[1], p[2], "P"); break;
       case "versbac": viewVersBac(p[1]); break;
@@ -812,6 +1386,7 @@
   window.addEventListener("hashchange", route);
   // L'écran de démarrage s'affiche à chaque ouverture de l'appli.
   if (location.hash && location.hash !== "#") { history.replaceState(null, "", location.pathname + location.search); }
+  applyTheme();
   route();
 
   /* ---------- Hors ligne ---------- */

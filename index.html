@@ -17,19 +17,26 @@
 </head>
 <body>
 <div class="app">
-  <header class="top"><button class="hb" id="burger" aria-label="Menu rapide" aria-expanded="false">☰</button><button class="back" id="back" aria-label="Retour">←</button><h1 id="title"></h1><a class="hb" id="home" href="#menu" aria-label="Menu principal">🏠</a></header>
+  <header class="top"><button class="hb" id="burger" aria-label="Menu rapide" aria-expanded="false">☰</button><button class="back" id="back" aria-label="Retour">←</button><h1 id="title"></h1><button class="hb" id="lexbtn" aria-label="Vocabulaire de gestion">📖</button><a class="hb" id="home" href="#menu" aria-label="Menu principal">🏠</a></header>
   <div class="drawer" id="drawer" hidden><div class="drawer-in" role="dialog" aria-label="Menu rapide">
     <div class="drawer-h">En route pour le bac <em>Management</em></div>
     <a href="#menu">🏠 Menu principal</a>
+    <a href="#boite">🏢 Ma boîte</a>
+    <a href="#lexique">📖 Vocabulaire de gestion</a>
     <a href="#premiere">1️⃣ Première</a>
     <a href="#accueil">🎓 Terminale</a>
     <a href="#chapitres">📚 Chapitres de Terminale</a>
     <a href="#bac">§ Sujets de bac</a>
+    <a href="#bacex">🎯 S'entraîner sur les sujets</a>
     <a href="#versbac">★ En route pour le bac</a>
     <a href="#synapse">🧠 Parcours synaptique</a>
     <a href="#calculs">% Calculs de gestion</a>
     <a href="#methode">✍ Méthode DRP</a>
+    <a href="#avis-nouveau">💬 Suggérer une amélioration</a>
     <a href="#reglages">⚙ Réglages</a>
+    <button class="dr-t" data-toggle="theme"></button>
+    <button class="dr-t" data-toggle="son"></button>
+    <p class="copy">© 2026 Shift Core – Tous droits réservés</p>
   </div></div>
   <main id="main"></main>
 </div>
@@ -45,6 +52,8 @@
 <script src="data/bac.js"></script>
 <script src="data/premiere.js"></script>
 <script src="data/synapse.js"></script>
+<script src="data/lexique.js"></script>
+<script src="data/bacmap.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
