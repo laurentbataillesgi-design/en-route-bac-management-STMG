@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>En route pour le bac Management</title>
+<meta name="claude:search" content="Application de révision hors ligne « En route pour le bac Management » pour la série STMG. Un écran d'accueil avec logo et bouton Entrée mène à un menu : Première, Terminale, parcours synaptique et révision complète. La partie Terminale propose cours, carte mentale, flashcards, quiz, exercices corrigés, atelier de sujet de bac avec la méthode DRP et calculs de gestion. Interface mobile rose et crème.">
+<meta name="description" content="Réviser l'épreuve de management, sciences de gestion et numérique (Terminale STMG). Fonctionne hors ligne.">
+<meta name="theme-color" content="#D6336C">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bac Management">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <header class="top"><button class="back" id="back" aria-label="Retour">←</button><h1 id="title"></h1></header>
+  <main id="main"></main>
+</div>
+<nav class="tabbar"><div class="inner">
+  <a href="#accueil" data-tab="home"><span class="ico">⌂</span>Accueil</a>
+  <a href="#chapitres" data-tab="chap"><span class="ico">▤</span>Chapitres</a>
+  <a href="#exos" data-tab="exos"><span class="ico">✎</span>Exercices</a>
+  <a href="#bac" data-tab="bac"><span class="ico">§</span>Sujet bac</a>
+  <a href="#calculs" data-tab="calc"><span class="ico">%</span>Calculs</a>
+</div></nav>
+<script src="data/chapitres.js"></script>
+<script src="data/exercices.js"></script>
+<script src="data/bac.js"></script>
+<script src="data/premiere.js"></script>
+<script src="data/synapse.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

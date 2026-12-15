@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="En route pour le bac Management">
+  <rect width="512" height="512" rx="112" fill="#D6336C"/>
+  <circle cx="256" cy="188" r="118" fill="#FBE3EC" opacity=".35"/>
+  <!-- route -->
+  <path d="M150 512 C 190 400, 230 330, 244 262 L 268 262 C 282 330, 322 400, 362 512 Z" fill="#1B1D29"/>
+  <path d="M256 268 L256 300 M256 326 L256 366 M256 396 L256 448 M256 478 L256 512" stroke="#FBE3EC" stroke-width="10" stroke-linecap="round"/>
+  <!-- toque de diplômé -->
+  <path d="M256 92 L366 138 L256 184 L146 138 Z" fill="#1B1D29"/>
+  <path d="M194 160 L194 206 C 194 226, 318 226, 318 206 L318 160 L256 186 Z" fill="#1B1D29"/>
+  <path d="M352 144 L352 204" stroke="#F5C451" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="352" cy="210" r="11" fill="#F5C451"/>
+</svg>
