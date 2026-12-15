@@ -61,6 +61,12 @@
     var L = lv === "P" ? CH1 : lv === "TOUT" ? CH1.concat(CH) : CH;
     return L.filter(function (c) { return !c.horsProgramme; });
   }
+  // Menu rapide (burger) accessible depuis toutes les pages
+  var $drawer = document.getElementById("drawer"), $burger = document.getElementById("burger");
+  function drawer(open) { $drawer.hidden = !open; $burger.setAttribute("aria-expanded", open ? "true" : "false"); }
+  $burger.onclick = function () { drawer($drawer.hidden); };
+  $drawer.onclick = function (e) { if (e.target === $drawer || e.target.tagName === "A") drawer(false); };
+  window.addEventListener("hashchange", function () { drawer(false); });
   function setHeader(title, back) {
     $title.innerHTML = title;
     $back.style.visibility = back ? "visible" : "hidden";

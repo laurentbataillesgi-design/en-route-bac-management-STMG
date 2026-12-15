@@ -17,7 +17,20 @@
 </head>
 <body>
 <div class="app">
-  <header class="top"><button class="back" id="back" aria-label="Retour">←</button><h1 id="title"></h1></header>
+  <header class="top"><button class="hb" id="burger" aria-label="Menu rapide" aria-expanded="false">☰</button><button class="back" id="back" aria-label="Retour">←</button><h1 id="title"></h1><a class="hb" id="home" href="#menu" aria-label="Menu principal">🏠</a></header>
+  <div class="drawer" id="drawer" hidden><div class="drawer-in" role="dialog" aria-label="Menu rapide">
+    <div class="drawer-h">En route pour le bac <em>Management</em></div>
+    <a href="#menu">🏠 Menu principal</a>
+    <a href="#premiere">1️⃣ Première</a>
+    <a href="#accueil">🎓 Terminale</a>
+    <a href="#chapitres">📚 Chapitres de Terminale</a>
+    <a href="#bac">§ Sujets de bac</a>
+    <a href="#versbac">★ En route pour le bac</a>
+    <a href="#synapse">🧠 Parcours synaptique</a>
+    <a href="#calculs">% Calculs de gestion</a>
+    <a href="#methode">✍ Méthode DRP</a>
+    <a href="#reglages">⚙ Réglages</a>
+  </div></div>
   <main id="main"></main>
 </div>
 <nav class="tabbar"><div class="inner">
