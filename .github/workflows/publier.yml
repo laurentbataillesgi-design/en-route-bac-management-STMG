@@ -1,0 +1,28 @@
+name: Publier l'appli Android
+
+# Publie l'APK signé déposé sur cette branche comme « dernière version » téléchargeable :
+# https://github.com/<dépôt>/releases/latest/download/en-route-pour-le-bac.apk
+on:
+  push:
+    branches: [telechargement]
+
+permissions:
+  contents: write
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Créer ou mettre à jour la version publiée
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(cut -d' ' -f1 VERSION.txt)
+          TAG="android-v$V"
+          NOTES="Appli Android « En route pour le bac », version $V. Tout le contenu est dans l'appli : elle fonctionne sans connexion. © 2026 Shift Core – Tous droits réservés"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" en-route-pour-le-bac.apk --clobber
+          else
+            gh release create "$TAG" en-route-pour-le-bac.apk --target telechargement --title "En route pour le bac $V (Android)" --notes "$NOTES" --latest
+          fi
