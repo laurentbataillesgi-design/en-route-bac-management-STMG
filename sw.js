@@ -2,7 +2,7 @@
 // Stratégie : réseau d'abord pour les pages, scripts et données (toujours la dernière version quand on est connecté),
 // copie locale si le téléphone est hors ligne. Les images des sujets restent en cache local.
 // Changer VERSION à chaque mise à jour du contenu.
-const VERSION = "revbac-1.8";
+const VERSION = "revbac-1.9";
 const FILES = ["./", "index.html", "styles.css", "app.js", "data/chapitres.js", "data/exercices.js", "data/bac.js", "data/premiere.js", "data/synapse.js", "data/lexique.js", "data/bacmap.js",
   "manifest.webmanifest", "icons/logo.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", e => {

@@ -22,6 +22,10 @@
     3: "Les organisations et la société"
   };
 
+  /* Appli Android (APK) : tout le contenu est déjà dans l'appli. */
+  var NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  if (NATIVE) document.documentElement.classList.add("native");
+
   /* ---------- Stockage local (jamais transmis) ---------- */
   var KEY = "revbac.v1";
   var mem = {};
@@ -413,6 +417,7 @@
   function offline(s) {
     var b = document.getElementById("dl"), st = document.getElementById("dlst");
     if (!b) return;
+    if (NATIVE) { b.style.display = "none"; return; }
     if (!("caches" in window)) { b.style.display = "none"; return; }
     var urls = sujetImgs(s);
     function count() {
@@ -535,13 +540,16 @@
   }
 
   /* ---------- Réglages ---------- */
-  var VERSION_APP = "1.8";
+  var VERSION_APP = "1.9";
   function viewReglages() {
     setHeader("Réglages", "#menu"); setTab("home");
     h('<div class="card"><h2>Affichage et son</h2><div class="row"><button class="btn ghost" data-toggle="theme"></button><button class="btn ghost" data-toggle="son"></button></div></div>' +
       '<div class="card"><h2>Tes données</h2><p>Ta progression, ta boîte et tes brouillons restent uniquement sur ce téléphone. Rien n\'est envoyé sur Internet, il n\'y a ni compte ni statistiques.</p>' +
       '<button class="btn ghost block" id="reset">Effacer ma progression</button></div>' +
-      '<div class="card"><h2>Installer l\'appli</h2><p class="small"><b>Android (Chrome)</b> : menu ⋮ puis « Installer l\'application ».</p><p class="small"><b>iPhone (Safari)</b> : bouton Partager puis « Sur l\'écran d\'accueil ».</p><p class="small muted">Une fois installée, l\'appli fonctionne sans connexion.</p></div>' +
+      '<div class="card"><h2>Transférer ma progression</h2><p class="small">Pour passer d\'une version à l\'autre (site, appli Android, nouveau téléphone) sans rien perdre : copie ton code ici, puis colle-le dans l\'autre version.</p>' +
+      '<button class="btn ghost block" id="trOut">📋 Copier mon code de progression</button><textarea id="trCode" rows="3" placeholder="Colle ici un code de progression" style="width:100%;margin-top:10px"></textarea>' +
+      '<button class="btn ghost block" id="trIn">📥 Récupérer la progression de ce code</button><p class="small muted" id="trSt"></p></div>' +
+      (NATIVE ? "" : '<div class="card"><h2>Installer l\'appli</h2><p class="small"><b>Android</b> : télécharge l\'appli depuis la <a href="install.html">page d\'installation</a>.</p><p class="small"><b>iPhone (Safari)</b> : bouton Partager puis « Sur l\'écran d\'accueil ».</p><p class="small muted">Une fois installée, l\'appli fonctionne sans connexion.</p></div>') +
       '<p class="small muted" style="text-align:center">Version ' + VERSION_APP + "</p>" + COPY);
     refreshToggles();
     document.getElementById("reset").onclick = function () {
@@ -551,9 +559,39 @@
       }
       else { this.dataset.c = 1; this.textContent = "Toucher encore pour confirmer"; }
     };
+    var st = document.getElementById("trSt"), ta = document.getElementById("trCode");
+    document.getElementById("trOut").onclick = function () {
+      var code = codeProgression();
+      ta.value = code;
+      (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(function () { st.textContent = "Code copié ✓ Colle-le dans l'autre version (Réglages › Transférer ma progression)."; },
+        function () { ta.select(); st.textContent = "Code affiché ci-dessus : sélectionne-le et copie-le."; });
+    };
+    document.getElementById("trIn").onclick = function () {
+      var btn = this;
+      if (!ta.value.trim()) { st.textContent = "Colle d'abord un code dans la case."; return; }
+      if (!btn.dataset.c) { btn.dataset.c = 1; btn.textContent = "Toucher encore : la progression actuelle sera remplacée"; return; }
+      delete btn.dataset.c; btn.textContent = "📥 Récupérer la progression de ce code";
+      if (lireProgression(ta.value)) { st.textContent = "Progression récupérée ✓"; setTimeout(function () { location.hash = "#boite"; location.reload(); }, 900); }
+      else st.textContent = "Ce code n'est pas valide. Vérifie qu'il est complet (il commence par BAC1-).";
+    };
   }
 
 
+
+  /* Code de transfert : la progression du téléphone, sans aucune donnée personnelle. */
+  function codeProgression() {
+    var o = {};
+    [KEY, "revbac.jeu", "revbac.pref"].forEach(function (k) { try { var v = localStorage.getItem(k); if (v) o[k] = JSON.parse(v); } catch (e) {} });
+    return "BAC1-" + btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+  }
+  function lireProgression(code) {
+    try {
+      var o = JSON.parse(decodeURIComponent(escape(atob(code.replace(/\s+/g, "").replace(/^BAC1-/, "")))));
+      if (!o || typeof o !== "object" || !o[KEY]) return false;
+      [KEY, "revbac.jeu", "revbac.pref"].forEach(function (k) { if (o[k]) localStorage.setItem(k, JSON.stringify(o[k])); });
+      return true;
+    } catch (e) { return false; }
+  }
 
   /* ---------- Écran de démarrage et menu principal ---------- */
   function bare(on) { document.body.classList.toggle("bare", !!on); }
@@ -1182,26 +1220,37 @@
     L.push({ t: "Message", s: 10.5, b: 1 });
     AV.msg.split(/\r?\n/).forEach(function (para) { L.push({ t: para, s: 11 }); });
     L.push({ t: "", s: 10 }, { t: "© 2026 Shift Core – Tous droits réservés", s: 9 });
-    var blob = new Blob([pdfMake(L)], { type: "application/pdf" });
+    var bytes = pdfMake(L), blob = new Blob([bytes], { type: "application/pdf" });
     var nom = "UPGRADE-LOG-" + d.getFullYear() + ("0" + (d.getMonth() + 1)).slice(-2) + ("0" + d.getDate()).slice(-2) + "-" + ("0" + d.getHours()).slice(-2) + ("0" + d.getMinutes()).slice(-2) + ".pdf";
     var url = URL.createObjectURL(blob), file = null;
     try { file = new File([blob], nom, { type: "application/pdf" }); } catch (e) {}
-    var canShare = file && navigator.canShare && navigator.canShare({ files: [file] });
+    var canShare = NATIVE || file && navigator.canShare && navigator.canShare({ files: [file] });
     var MAIL = "laurentbataille.sgi" + "@" + "gmail.com", OBJ = "UPGRADE LOG";
     h('<div class="card" style="text-align:center"><div style="font-size:52px">📄</div><h2>Ton PDF est prêt</h2><p class="small muted">' + esc(nom) + "</p>" +
-      '<div class="row" style="justify-content:center">' + (canShare ? '<button class="btn" id="share">📤 Partager le PDF</button>' : "") + '<a class="btn ' + (canShare ? "ghost" : "") + '" href="' + url + '" download="' + nom + '">⬇️ Télécharger le PDF</a></div></div>' +
+      '<div class="row" style="justify-content:center">' + (canShare ? '<button class="btn" id="share">📤 Partager le PDF</button>' : "") + (NATIVE ? "" : '<a class="btn ' + (canShare ? "ghost" : "") + '" href="' + url + '" download="' + nom + '">⬇️ Télécharger le PDF</a>') + '</div>' + (NATIVE ? '<p class="small muted" id="shst">Choisis ta messagerie dans la liste : le PDF sera déjà joint.</p>' : "") + '</div>' +
       '<div class="card"><h2>Envoie-le par mail</h2><ol class="small"><li>Ouvre ta messagerie (bouton ci-dessous).</li><li>Destinataire : <b class="sel">' + MAIL + '</b> <button class="chip" data-copy="' + MAIL + '">Copier</button></li>' +
       '<li>Objet, à écrire exactement : <b class="sel">' + OBJ + '</b> <button class="chip" data-copy="' + OBJ + '">Copier</button></li><li>Ajoute le PDF en pièce jointe, puis envoie.</li></ol>' +
       '<p class="small muted">Sans l\'objet « ' + OBJ + ' », ta demande risque de ne pas arriver.</p>' +
       '<a class="btn block" href="mailto:' + MAIL + "?subject=" + encodeURIComponent(OBJ) + "&body=" + encodeURIComponent("Bonjour,\n\nVous trouverez ma demande d'amélioration en pièce jointe (PDF).\n") + '">✉️ Ouvrir ma messagerie</a></div>' +
       '<div class="row" style="justify-content:center"><a class="btn ghost small" href="#avis-nouveau">Nouvelle demande</a><a class="btn ghost small" href="' + lastHash + '">Revenir où j\'étais</a></div>');
     var sh = document.getElementById("share");
-    if (sh) sh.onclick = function () { navigator.share({ files: [file], title: OBJ, text: OBJ }).catch(function () {}); };
+    if (sh) sh.onclick = NATIVE ? function () { partagerNatif(bytes, nom, OBJ, MAIL); } : function () { navigator.share({ files: [file], title: OBJ, text: OBJ }).catch(function () {}); };
     $main.querySelectorAll("[data-copy]").forEach(function (b) {
       b.onclick = function () {
         var v = b.dataset.copy;
         (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () { b.textContent = "Copié ✓"; }, function () { b.textContent = "Sélectionne le texte"; });
       };
+    });
+  }
+  /* Dans l'APK : le PDF est écrit dans l'appli puis proposé au partage (mail, etc.). */
+  function partagerNatif(bytes, nom, obj, mail) {
+    var P = window.Capacitor.Plugins, st = document.getElementById("shst"), b64 = "";
+    for (var i = 0; i < bytes.length; i += 8192) b64 += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+    b64 = btoa(b64);
+    P.Filesystem.writeFile({ path: nom, data: b64, directory: "CACHE" }).then(function (r) {
+      return P.Share.share({ title: obj, text: obj + " : à envoyer à " + mail, files: [r.uri], dialogTitle: "Envoyer le PDF" });
+    }).catch(function (e) {
+      if (st && !/cancel/i.test(String(e && e.message))) st.textContent = "Le partage n'a pas fonctionné. Recommence ou utilise le bouton « Ouvrir ma messagerie ».";
     });
   }
   /* PDF minimal (texte, police Helvetica) écrit directement sur le téléphone */
@@ -1390,7 +1439,7 @@
   route();
 
   /* ---------- Hors ligne ---------- */
-  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  if (!NATIVE && "serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
     try {
       // Mise à jour automatique : dès qu'une nouvelle version est publiée, l'appli se recharge toute seule.
       var hadCtrl = !!navigator.serviceWorker.controller, reloaded = false;

@@ -1,12 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="En route pour le bac Management">
-  <rect width="512" height="512" rx="112" fill="#D6336C"/>
-  <circle cx="256" cy="188" r="118" fill="#FBE3EC" opacity=".35"/>
-  <!-- route -->
-  <path d="M150 512 C 190 400, 230 330, 244 262 L 268 262 C 282 330, 322 400, 362 512 Z" fill="#1B1D29"/>
-  <path d="M256 268 L256 300 M256 326 L256 366 M256 396 L256 448 M256 478 L256 512" stroke="#FBE3EC" stroke-width="10" stroke-linecap="round"/>
-  <!-- toque de diplômé -->
-  <path d="M256 92 L366 138 L256 184 L146 138 Z" fill="#1B1D29"/>
-  <path d="M194 160 L194 206 C 194 226, 318 226, 318 206 L318 160 L256 186 Z" fill="#1B1D29"/>
-  <path d="M352 144 L352 204" stroke="#F5C451" stroke-width="7" stroke-linecap="round"/>
-  <circle cx="352" cy="210" r="11" fill="#F5C451"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="En route pour le bac">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF3D7F"/><stop offset="1" stop-color="#FF8A3D"/>
+    </linearGradient>
+    <linearGradient id="fl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE45C"/><stop offset=".55" stop-color="#FFB02E"/><stop offset="1" stop-color="#FF5A3D" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- étoiles -->
+  <g fill="#FFF6C9">
+    <path d="M96 120 l9 22 22 9 -22 9 -9 22 -9 -22 -22 -9 22 -9z"/>
+    <path d="M410 96 l6 15 15 6 -15 6 -6 15 -6 -15 -15 -6 15 -6z"/>
+    <path d="M418 330 l7 17 17 7 -17 7 -7 17 -7 -17 -17 -7 17 -7z"/>
+    <circle cx="120" cy="300" r="7"/><circle cx="380" cy="200" r="6"/><circle cx="150" cy="200" r="5"/>
+  </g>
+  <!-- fumée -->
+  <g fill="#fff" opacity=".85"><circle cx="128" cy="446" r="30"/><circle cx="168" cy="462" r="22"/><circle cx="92" cy="470" r="20"/></g>
+  <g transform="translate(6 -6) rotate(32 256 260)">
+    <!-- flamme -->
+    <path d="M226 352 C 222 400, 240 430, 256 470 C 272 430, 290 400, 286 352 Z" fill="url(#fl)"/>
+    <!-- ailerons -->
+    <path d="M214 290 L170 350 L172 372 L222 344 Z" fill="#7B61FF"/>
+    <path d="M298 290 L342 350 L340 372 L290 344 Z" fill="#7B61FF"/>
+    <!-- corps -->
+    <path d="M256 120 C 310 160, 316 260, 300 352 L212 352 C 196 260, 202 160, 256 120 Z" fill="#fff"/>
+    <path d="M212 352 L300 352 L296 366 L216 366 Z" fill="#2FB5E8"/>
+    <!-- hublot -->
+    <circle cx="256" cy="236" r="34" fill="#2FB5E8" stroke="#7B61FF" stroke-width="10"/>
+    <circle cx="246" cy="226" r="9" fill="#fff" opacity=".8"/>
+    <!-- toque de diplômé sur la pointe -->
+    <path d="M256 70 L338 104 L256 138 L174 104 Z" fill="#1B1D29"/>
+    <path d="M214 120 L214 150 C 214 164, 298 164, 298 150 L298 120 L256 138 Z" fill="#1B1D29"/>
+    <path d="M330 108 L330 150" stroke="#FFE45C" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="330" cy="156" r="9" fill="#FFE45C"/>
+  </g>
 </svg>
