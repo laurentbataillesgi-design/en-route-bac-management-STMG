@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">En route pour le bac</string>
+    <string name="title_activity_main">En route pour le bac</string>
+    <string name="package_name">fr.shiftcore.enroutebac</string>
+    <string name="custom_url_scheme">fr.shiftcore.enroutebac</string>
+</resources>

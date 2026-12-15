@@ -1,0 +1,14 @@
+{
+  "name": "en-route-pour-le-bac",
+  "version": "1.9.0",
+  "private": true,
+  "dependencies": {
+    "@capacitor/android": "^7.6.0",
+    "@capacitor/core": "^7.6.0",
+    "@capacitor/filesystem": "^7.1.0",
+    "@capacitor/share": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.6.0"
+  }
+}

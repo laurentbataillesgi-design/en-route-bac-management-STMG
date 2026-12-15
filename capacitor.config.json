@@ -1,0 +1,8 @@
+{
+  "appId": "fr.shiftcore.enroutebac",
+  "appName": "En route pour le bac",
+  "webDir": "www",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "auto"
+  }
+}

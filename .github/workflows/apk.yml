@@ -1,0 +1,55 @@
+name: Fabriquer l'APK Android
+
+# Fabrique l'appli Android « En route pour le bac » à partir du contenu de la branche main.
+# L'APK produit n'est pas signé : il est signé ensuite avec la clé privée de l'appli,
+# qui n'est jamais déposée sur ce dépôt public.
+on:
+  push:
+    branches: [apk]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: site
+
+      - name: Copier le contenu de l'appli
+        run: |
+          mkdir -p www
+          cp -r site/index.html site/app.js site/styles.css site/manifest.webmanifest site/data site/bac site/icons www/
+          VERSION=$(grep -oP 'VERSION_APP = "\K[0-9.]+' site/app.js)
+          echo "APP_VERSION_NAME=$VERSION" >> "$GITHUB_ENV"
+          echo "APP_VERSION_CODE=$((1000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+          echo "Version $VERSION, code $((1000 + GITHUB_RUN_NUMBER))"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Préparer le projet Android
+        run: |
+          npm ci
+          npx cap sync android
+
+      - name: Fabriquer l'APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+          ls -la app/build/outputs/apk/release/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-non-signe
+          path: android/app/build/outputs/apk/release/*.apk
+          retention-days: 7
