@@ -1,4 +1,5 @@
 // Données du parcours synaptique : questions du programme officiel et ponts entre elles.
+// hors : notions non évaluées à l'écrit 2027 (programme limité).
 window.SYNAPSE = {
  "matieres": {
   "MG1": {
@@ -540,6 +541,10 @@ window.SYNAPSE = {
    ],
    "ch": [
     13
+   ],
+   "hors": [
+    "Normalisation comptable et information financière, transparence des pratiques",
+    "Organisation civique : mécénat, démocratie participative"
    ]
   },
   {
@@ -554,7 +559,12 @@ window.SYNAPSE = {
    ],
    "ch": [
     14
-   ]
+   ],
+   "hors": [
+    "Rapport au travail : temps, lieu, mode d'organisation",
+    "Modes de consommation"
+   ],
+   "horsEpreuve": true
   },
   {
    "id": "MGT-3.3",
@@ -569,6 +579,9 @@ window.SYNAPSE = {
    ],
    "ch": [
     15
+   ],
+   "hors": [
+    "Chaîne de blocs (blockchain)"
    ]
   },
   {
@@ -585,6 +598,10 @@ window.SYNAPSE = {
    ],
    "ch": [
     16
+   ],
+   "hors": [
+    "Stratégie d'implantation",
+    "Grappe d'entreprises (cluster)"
    ]
   }
  ],

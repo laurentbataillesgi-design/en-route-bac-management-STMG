@@ -449,7 +449,7 @@
     h('<div class="card"><h2>Tes données</h2><p>Ta progression et tes brouillons restent uniquement sur ce téléphone. Rien n\'est envoyé sur Internet, il n\'y a ni compte ni statistiques.</p>' +
       '<button class="btn ghost block" id="reset">Effacer ma progression</button></div>' +
       '<div class="card"><h2>Installer l\'appli</h2><p class="small"><b>Android (Chrome)</b> : menu ⋮ puis « Installer l\'application ».</p><p class="small"><b>iPhone (Safari)</b> : bouton Partager puis « Sur l\'écran d\'accueil ».</p><p class="small muted">Une fois installée, l\'appli fonctionne sans connexion.</p></div>' +
-      '<p class="small muted" style="text-align:center">Version 1.2</p>');
+      '<p class="small muted" style="text-align:center">Version 1.3</p>');
     document.getElementById("reset").onclick = function () {
       if (this.dataset.c) { S = { fc: {}, quiz: {}, exos: {}, bac: {}, syn: {} }; save(); this.textContent = "Progression effacée"; delete this.dataset.c; }
       else { this.dataset.c = 1; this.textContent = "Toucher encore pour confirmer"; }
@@ -660,7 +660,8 @@
     } else {
       actifs.forEach(function (p) { S.syn[p.i] = true; }); save();
       panel = '<div class="card">' + tagM(cur.m) + '<h2 style="margin-top:8px">' + esc(cur.n + " · " + cur.titre) + '</h2><p class="small muted">' + esc(cur.theme) + "</p>" +
-        '<p class="small"><b>Notions :</b> ' + cur.notions.map(esc).join(" · ") + "</p><p>" + lienChap(cur) + "</p></div>" +
+        '<p class="small"><b>Notions :</b> ' + cur.notions.map(function (x) { return (cur.hors || []).indexOf(x) >= 0 ? '<s class="muted">' + esc(x) + "</s>" : esc(x); }).join(" · ") + "</p>" +
+        ((cur.hors || []).length ? '<p class="small muted">' + (cur.horsEpreuve ? "Cette question n'est pas évaluée à l'écrit 2027." : "Les notions barrées ne sont pas évaluées à l'écrit 2027.") + "</p>" : "") + "<p>" + lienChap(cur) + "</p></div>" +
         (actifs.length ? '<div class="theme-h">' + actifs.length + " lien" + (actifs.length > 1 ? "s" : "") + " vers les autres îlots</div>" : '<p class="muted small">Cette question n\'a pas encore de lien avec les deux autres îlots.</p>') +
         actifs.map(function (p) { return carteLien(p, cur.id); }).join("") + '<a class="btn ghost block" href="#synapse">Voir toute la carte</a>';
     }

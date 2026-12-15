@@ -3100,8 +3100,8 @@ window.CHAPITRES = [
   "n": 13,
   "title": "Les organisations et les questions de société",
   "theme": 3,
-  "cours": "<div class=\"intro-card\">\n        <p><mark class=\"hl\">L'éthique</mark> désigne les principes moraux appliqués par les organisations à leur conduite, remis en question par des pratiques comme le greenwashing.</p>\n        <p>Elles doivent aussi respecter des règles de déontologie, lutter contre les discriminations et assurer une <mark class=\"hl\">transparence</mark> de leur activité.</p>\n      </div>\n\n      <div class=\"section-title\"><span class=\"num\">01</span><h2>Les organisations et l'éthique</h2></div>\n      <details class=\"accordion\">\n        <summary><span class=\"q-badge\">1</span> Les organisations manquent-elles d'éthique ?<span class=\"chev\">⌄</span></summary>\n        <div class=\"body\">\n          <div class=\"def-box\"><b>Éthique :</b> ensemble de principes moraux que les organisations appliquent à leur conduite.</div>\n\n          <p>Toutes les organisations sont concernées : l'<b>éthique des affaires</b> pour les entreprises, mais aussi les ONG (ex. : le problème de l'amiante dans les établissements scolaires) et les organisations gouvernementales et territoriales (ex. : Amnesty International et ses produits éthiques).</p>\n\n          <div class=\"example\"><b>Exemple positif :</b>&nbsp;Veja propose de meilleures conditions de travail et des produits plus respectueux de l'environnement.</div>\n\n          <p>Mais toutes les organisations ne font pas preuve d'éthique : certaines pratiquent le <mark class=\"hl\">greenwashing</mark>, le social washing ou le lobbying, questionnant leur sincérité.</p>\n          <div class=\"example\"><b>Exemple :</b>&nbsp;l'entreprise Starbucks a été accusée de greenwashing.</div>\n        </div>\n      </details>\n\n      <div class=\"section-title\"><span class=\"num\">02</span><h2>La transparence des organisations</h2></div>\n      <details class=\"accordion\">\n        <summary><span class=\"q-badge\">2</span> Comment les organisations assurent-elles une transparence de leur activité ?<span class=\"chev\">⌄</span></summary>\n        <div class=\"body\">\n          <p>Les parties prenantes et la société sont de plus en plus exigeantes sur la transparence. Des scandales comme <mark class=\"hl\">Enron</mark> (corruption, fraude financière) sont à l'origine de ce questionnement éthique.</p>\n\n          <h4>L'information financière fiable</h4>\n          <p>Les organisations doivent diffuser une information financière fiable, permettant aux parties prenantes de prendre des décisions en connaissance de cause, et respecter les principes de <b>normalisation comptable</b> pour faciliter les comparaisons entre entreprises.</p>\n\n          <h4>Les codes de bonne conduite</h4>\n          <p>Chartes éthiques, règles de déontologie : ces engagements formalisent la transparence à l'égard des parties prenantes.</p>\n          <div class=\"example\"><b>Exemple :</b>&nbsp;le code de conduite d'H&amp;M refuse explicitement le travail des enfants.</div>\n        </div>\n      </details>\n      <div class=\"section-title\"><span class=\"num\">+</span><h2>Déontologie et lutte contre les discriminations <span class=\"a-valider\">Ajout à valider</span></h2></div>\n      <details class=\"accordion\">\n        <summary><span class=\"q-badge\">+</span> Éthique, déontologie : quelle différence ?<span class=\"chev\">⌄</span></summary>\n        <div class=\"body\">\n          <div class=\"def-box\"><b>Déontologie :</b> ensemble des règles et des devoirs qui encadrent l'exercice d'une profession. Elle est formalisée dans un code (code de déontologie des médecins, des avocats, des journalistes…) et son non-respect peut être sanctionné.</div>\n          <p>L'<b>éthique</b> relève d'une réflexion sur les valeurs, souvent volontaire. La <b>déontologie</b> traduit ces valeurs en <mark class=\"hl\">règles précises et obligatoires</mark> pour les membres d'une profession.</p>\n        </div>\n      </details>\n      <details class=\"accordion\">\n        <summary><span class=\"q-badge\">+</span> Comment les organisations luttent-elles contre les discriminations ?<span class=\"chev\">⌄</span></summary>\n        <div class=\"body\">\n          <div class=\"def-box\"><b>Discrimination :</b> traitement défavorable d'une personne fondé sur un critère interdit par la loi (origine, sexe, âge, handicap, religion, orientation sexuelle, état de santé, apparence physique, opinions…).</div>\n          <p>Elle est interdite à toutes les étapes de la vie professionnelle : <b>recrutement, rémunération, formation, promotion, sanction, licenciement</b>. Une victime peut saisir le <b>Défenseur des droits</b> ou le conseil de prud'hommes.</p>\n          <h4>Outils des organisations</h4>\n          <p>Formation des recruteurs, procédures de recrutement fondées sur les compétences, CV anonyme, chartes et labels de la diversité.</p>\n          <h4>Égalité femmes-hommes</h4>\n          <p>Principe : <mark class=\"hl teal\">à travail de valeur égale, salaire égal</mark>. Les entreprises d'au moins 50 salariés doivent mesurer et publier chaque année leurs écarts de rémunération entre femmes et hommes (index de l'égalité professionnelle) et corriger les écarts constatés, sous peine de sanction financière.</p>\n        </div>\n      </details>",
-  "carte": "<div class=\"section-title\"><span class=\"num\">◆</span><h2>Carte mentale du chapitre</h2></div>\n\n      <div class=\"mindmap-root\">Chapitre 13<br>Les organisations et les questions de société</div>\n      <div class=\"trunk\"></div>\n\n      <details class=\"branch c1\" open>\n        <summary><span class=\"dot\"></span><span class=\"label\">1 · Les organisations et l'éthique</span><span class=\"chev\">⌄</span></summary>\n        <div class=\"twigs\">\n          <div class=\"twig\"><span class=\"t-title\">Éthique des affaires</span><span class=\"t-desc\">Concerne entreprises, ONG et organisations publiques.</span></div>\n          <div class=\"twig\"><span class=\"t-title\">Exemple Veja</span><span class=\"t-desc\">Conditions de travail et produits responsables.</span></div>\n          <div class=\"twig\"><span class=\"t-title\">Greenwashing</span><span class=\"t-desc\">Communication trompeuse sur l'écologie.</span></div>\n          <div class=\"twig\"><span class=\"t-title\">Exemple Starbucks</span><span class=\"t-desc\">Sincérité de l'engagement questionnée.</span></div>\n        </div>\n      </details>\n      <div class=\"trunk\"></div>\n\n      <details class=\"branch c3\">\n        <summary><span class=\"dot\"></span><span class=\"label\">3 · La transparence des organisations</span><span class=\"chev\">⌄</span></summary>\n        <div class=\"twigs\">\n          <div class=\"twig\"><span class=\"t-title\">Scandale Enron</span><span class=\"t-desc\">Origine du questionnement éthique moderne.</span></div>\n          <div class=\"twig\"><span class=\"t-title\">Information financière fiable</span><span class=\"t-desc\">Permet des décisions en connaissance de cause.</span></div>\n          <div class=\"twig\"><span class=\"t-title\">Normalisation comptable</span><span class=\"t-desc\">Facilite les comparaisons entre entreprises.</span></div>\n          <div class=\"twig\"><span class=\"t-title\">Codes de bonne conduite</span><span class=\"t-desc\">Exemple : H&amp;M contre le travail des enfants.</span></div>\n        </div>\n      </details>",
+  "cours": "<div class=\"intro-card\">\n        <p><mark class=\"hl\">L'éthique</mark> désigne les principes moraux appliqués par les organisations à leur conduite, remis en question par des pratiques comme le greenwashing.</p>\n        <p>Elles doivent aussi lutter contre les <mark class=\"hl teal\">discriminations</mark>, garantir l'égalité hommes-femmes et formaliser leurs engagements par des chartes éthiques et des règles de <mark class=\"hl teal\">déontologie</mark>.</p>\n      </div>\n\n      <div class=\"section-title\"><span class=\"num\">01</span><h2>Les organisations et l'éthique</h2></div>\n      <details class=\"accordion\">\n        <summary><span class=\"q-badge\">1</span> Les organisations manquent-elles d'éthique ?<span class=\"chev\">⌄</span></summary>\n        <div class=\"body\">\n          <div class=\"def-box\"><b>Éthique :</b> ensemble de principes moraux que les organisations appliquent à leur conduite.</div>\n\n          <p>Toutes les organisations sont concernées : l'<b>éthique des affaires</b> pour les entreprises, mais aussi les ONG (ex. : le problème de l'amiante dans les établissements scolaires) et les organisations gouvernementales et territoriales (ex. : Amnesty International et ses produits éthiques).</p>\n\n          <div class=\"example\"><b>Exemple positif :</b>&nbsp;Veja propose de meilleures conditions de travail et des produits plus respectueux de l'environnement.</div>\n\n          <p>Mais toutes les organisations ne font pas preuve d'éthique : certaines pratiquent le <mark class=\"hl\">greenwashing</mark>, le social washing ou le lobbying, questionnant leur sincérité.</p>\n          <div class=\"example\"><b>Exemple :</b>&nbsp;l'entreprise Starbucks a été accusée de greenwashing.</div>\n        </div>\n      </details>\n\n      <div class=\"section-title\"><span class=\"num\">02</span><h2>Les préoccupations civiques</h2></div>\n      <details class=\"accordion\">\n        <summary><span class=\"q-badge\">2</span> Comment les organisations luttent-elles contre les pratiques posant des questions d'éthique ?<span class=\"chev\">⌄</span></summary>\n        <div class=\"body\">\n          <p>Les organisations sont obligées d'intégrer certaines préoccupations civiques : la lutte contre la discrimination au travail et l'égalité hommes-femmes sont inscrites dans la loi.</p>\n\n          <h4>Au-delà de leurs propres buts</h4>\n          <p>Les organisations peuvent aussi agir volontairement : favoriser l'emploi des personnes en situation de handicap, encourager la diversité.</p>\n        </div>\n      </details>\n\n      <div class=\"section-title\"><span class=\"num\">03</span><h2>Chartes éthiques et déontologie</h2></div>\n      <details class=\"accordion\">\n        <summary><span class=\"q-badge\">3</span> Comment les organisations formalisent-elles leurs engagements éthiques ?<span class=\"chev\">⌄</span></summary>\n        <div class=\"body\">\n\n          <h4>Les codes de bonne conduite</h4>\n          <p>Chartes éthiques, règles de déontologie : ces engagements formalisent la transparence à l'égard des parties prenantes.</p>\n          <div class=\"example\"><b>Exemple :</b>&nbsp;le code de conduite d'H&amp;M refuse explicitement le travail des enfants.</div>\n        </div>\n      </details>\n      <div class=\"section-title\"><span class=\"num\">+</span><h2>Déontologie : la définition <span class=\"a-valider\">Ajout à valider</span></h2></div>\n      <details class=\"accordion\">\n        <summary><span class=\"q-badge\">+</span> Éthique, déontologie : quelle différence ?<span class=\"chev\">⌄</span></summary>\n        <div class=\"body\">\n          <div class=\"def-box\"><b>Déontologie :</b> ensemble des règles et des devoirs qui encadrent l'exercice d'une profession. Elle est formalisée dans un code (code de déontologie des médecins, des avocats, des journalistes…) et son non-respect peut être sanctionné.</div>\n          <p>L'<b>éthique</b> relève d'une réflexion sur les valeurs, souvent volontaire. La <b>déontologie</b> traduit ces valeurs en <mark class=\"hl\">règles précises et obligatoires</mark> pour les membres d'une profession.</p>\n        </div>\n      </details>",
+  "carte": "<div class=\"section-title\"><span class=\"num\">◆</span><h2>Carte mentale du chapitre</h2></div>\n\n      <div class=\"mindmap-root\">Chapitre 13<br>Les organisations et les questions de société</div>\n      <div class=\"trunk\"></div>\n\n      <details class=\"branch c1\" open>\n        <summary><span class=\"dot\"></span><span class=\"label\">1 · Les organisations et l'éthique</span><span class=\"chev\">⌄</span></summary>\n        <div class=\"twigs\">\n          <div class=\"twig\"><span class=\"t-title\">Éthique des affaires</span><span class=\"t-desc\">Concerne entreprises, ONG et organisations publiques.</span></div>\n          <div class=\"twig\"><span class=\"t-title\">Exemple Veja</span><span class=\"t-desc\">Conditions de travail et produits responsables.</span></div>\n          <div class=\"twig\"><span class=\"t-title\">Greenwashing</span><span class=\"t-desc\">Communication trompeuse sur l'écologie.</span></div>\n          <div class=\"twig\"><span class=\"t-title\">Exemple Starbucks</span><span class=\"t-desc\">Sincérité de l'engagement questionnée.</span></div>\n        </div>\n      </details>\n      <div class=\"trunk\"></div>\n\n      <details class=\"branch c2\">\n        <summary><span class=\"dot\"></span><span class=\"label\">2 · Les préoccupations civiques</span><span class=\"chev\">⌄</span></summary>\n        <div class=\"twigs\">\n          <div class=\"twig\"><span class=\"t-title\">Obligations légales</span><span class=\"t-desc\">Non-discrimination, égalité hommes-femmes.</span></div>\n          <div class=\"twig\"><span class=\"t-title\">Handicap et diversité</span><span class=\"t-desc\">Actions volontaires au-delà des obligations.</span></div>\n        </div>\n      </details>\n      <div class=\"trunk\"></div>\n\n      <details class=\"branch c3\">\n        <summary><span class=\"dot\"></span><span class=\"label\">3 · Chartes éthiques et déontologie</span><span class=\"chev\">⌄</span></summary>\n        <div class=\"twigs\">\n          <div class=\"twig\"><span class=\"t-title\">Codes de bonne conduite</span><span class=\"t-desc\">Exemple : H&amp;M contre le travail des enfants.</span></div>\n        </div>\n      </details>",
   "flashcards": [
    {
     "part": 1,
@@ -3129,19 +3129,14 @@ window.CHAPITRES = [
     "back": "Autres pratiques questionnant la sincérité de l'engagement éthique d'une organisation, aux côtés du greenwashing."
    },
    {
-    "part": 3,
-    "front": "Scandale Enron",
-    "back": "Grande affaire financière et de corruption à l'origine du questionnement éthique moderne dans les organisations."
+    "part": 2,
+    "front": "Préoccupations civiques obligatoires",
+    "back": "La lutte contre la discrimination au travail et l'égalité hommes-femmes sont inscrites dans la loi."
    },
    {
-    "part": 3,
-    "front": "Information financière fiable",
-    "back": "Permet aux parties prenantes de connaître la situation financière de l'organisation et de décider en connaissance de cause."
-   },
-   {
-    "part": 3,
-    "front": "Normalisation comptable",
-    "back": "Principes que doivent respecter les organisations dans leurs documents comptables pour faciliter les comparaisons entre entreprises."
+    "part": 2,
+    "front": "Actions civiques volontaires",
+    "back": "Favoriser l'emploi des personnes en situation de handicap, encourager la diversité — au-delà des obligations légales."
    },
    {
     "part": 3,
@@ -3154,24 +3149,9 @@ window.CHAPITRES = [
     "back": "Le code de conduite d'H&M refuse explicitement le travail des enfants."
    },
    {
-    "part": 3,
-    "front": "À quoi sert la transparence des organisations",
-    "back": "Rassurer les parties prenantes face aux risques de corruption et de pratiques financières douteuses."
-   },
-   {
     "part": 4,
     "front": "Déontologie",
     "back": "Ensemble des règles et devoirs qui encadrent l'exercice d'une profession, formalisés dans un code (médecins, avocats, journalistes…)."
-   },
-   {
-    "part": 4,
-    "front": "Discrimination",
-    "back": "Traitement défavorable d'une personne fondé sur un critère interdit par la loi (origine, sexe, âge, handicap, religion…)."
-   },
-   {
-    "part": 4,
-    "front": "Égalité femmes-hommes au travail",
-    "back": "À travail de valeur égale, salaire égal. Les entreprises d'au moins 50 salariés publient chaque année leurs écarts de rémunération et doivent les corriger."
    }
   ],
   "quiz": [
@@ -3231,35 +3211,24 @@ window.CHAPITRES = [
     "correct": 1
    },
    {
-    "tag": "Partie 3",
-    "q": "Quel scandale est à l'origine du questionnement éthique moderne des organisations ?",
+    "tag": "Partie 2",
+    "q": "Quelles préoccupations civiques sont inscrites dans la loi pour les organisations ?",
     "options": [
-     "Le scandale Enron",
-     "Le scandale du Watergate",
-     "La crise de 1929",
-     "La crise sanitaire de 2020"
-    ],
-    "correct": 0
-   },
-   {
-    "tag": "Partie 3",
-    "q": "Pourquoi les organisations doivent-elles diffuser une information financière fiable ?",
-    "options": [
-     "Pour augmenter leurs impôts",
-     "Pour permettre aux parties prenantes de décider en connaissance de cause",
-     "Pour réduire leurs effectifs",
-     "Pour éviter de payer leurs fournisseurs"
+     "Le mécénat et le sponsoring sportif",
+     "La lutte contre la discrimination et l'égalité hommes-femmes",
+     "La publicité comparative",
+     "Le choix des fournisseurs"
     ],
     "correct": 1
    },
    {
-    "tag": "Partie 3",
-    "q": "À quoi sert la normalisation comptable ?",
+    "tag": "Partie 2",
+    "q": "Favoriser l'emploi des personnes en situation de handicap est :",
     "options": [
-     "À cacher les résultats financiers",
-     "À faciliter les comparaisons entre différentes entreprises",
-     "À supprimer les obligations fiscales",
-     "À remplacer les experts-comptables"
+     "Une obligation légale identique partout dans le monde",
+     "Une action civique que les organisations peuvent mettre en place au-delà de leurs propres buts",
+     "Interdit par la loi française",
+     "Réservé aux organisations publiques"
     ],
     "correct": 1
    },
@@ -3293,28 +3262,6 @@ window.CHAPITRES = [
      "La déontologie fixe des règles précises et obligatoires pour une profession",
      "La déontologie ne concerne que les entreprises privées",
      "Il n'y a aucune différence"
-    ],
-    "correct": 1
-   },
-   {
-    "tag": "Complément",
-    "q": "À quelle étape la discrimination est-elle interdite ?",
-    "options": [
-     "Seulement au recrutement",
-     "Seulement au licenciement",
-     "À toutes les étapes de la vie professionnelle",
-     "Seulement pour la rémunération"
-    ],
-    "correct": 2
-   },
-   {
-    "tag": "Complément",
-    "q": "Quelles entreprises doivent publier chaque année leurs écarts de rémunération femmes-hommes ?",
-    "options": [
-     "Toutes, dès 1 salarié",
-     "Celles d'au moins 50 salariés",
-     "Uniquement les entreprises publiques",
-     "Uniquement les entreprises cotées en bourse"
     ],
     "correct": 1
    }
@@ -3558,8 +3505,8 @@ window.CHAPITRES = [
   "n": 16,
   "title": "Les organisations et leur écosystème",
   "theme": 3,
-  "cours": "<div class=\"intro-card\">\n        <p><mark class=\"hl\">L'écosystème</mark> désigne le territoire d'implantation d'une organisation et l'ensemble de ses parties prenantes, connectées ou non par le numérique.</p>\n        <p>Organisation et écosystème sont <mark class=\"hl teal\">interdépendants</mark> : l'un a besoin de l'autre, et chacun transforme l'autre en retour.</p>\n      </div>\n\n      <div class=\"section-title\"><span class=\"num\">01</span><h2>L'écosystème d'une organisation</h2></div>\n      <details class=\"accordion\">\n        <summary><span class=\"q-badge\">1</span> Qu'est-ce que l'écosystème d'une organisation ?<span class=\"chev\">⌄</span></summary>\n        <div class=\"body\">\n          <p>Le terme vient de la biologie : un système composé d'un environnement physique et des espèces qui y vivent. En management, l'écosystème désigne le <b>territoire d'implantation</b> d'une organisation et l'ensemble des parties prenantes qui interagissent avec elle.</p>\n\n          <p>Le numérique permet à l'écosystème de déborder de sa dimension purement territoriale : des organisations peuvent appartenir au même écosystème en étant géographiquement éloignées mais connectées.</p>\n\n          <h4>Écosystème d'affaires</h4>\n          <p>Ensemble d'acteurs d'un même secteur d'activité formant une communauté économique (fournisseurs, producteurs, clients, concurrents).</p>\n\n          <h4>Écosystème d'innovation</h4>\n          <p>Ensemble d'acteurs interagissant en faveur de l'innovation.</p>\n        </div>\n      </details>\n\n      <div class=\"section-title\"><span class=\"num\">02</span><h2>Une interdépendance mutuelle</h2></div>\n      <details class=\"accordion\">\n        <summary><span class=\"q-badge\">2</span> En quoi l'organisation et son écosystème sont-ils interdépendants ?<span class=\"chev\">⌄</span></summary>\n        <div class=\"body\">\n          <h4>L'écosystème fournit des ressources</h4>\n          <p><b>Humaines</b> (main-d'œuvre, clients, adhérents, usagers), <b>financières</b> (subventions, prêts, dons), <b>matérielles</b> (bâtiments, transports), <b>immatérielles</b> (réputation, situation géographique) et <b>technologiques</b> (infrastructures numériques, R&amp;D) — ainsi que des services publics (routes, réseaux, avantages fiscaux).</p>\n\n          <div class=\"def-box\"><b>Stratégie d'implantation :</b> diagnostic des opportunités/menaces de chaque territoire, puis choix du meilleur territoire pour atteindre ses objectifs.</div>\n\n          <h4>L'écosystème dépend aussi des organisations</h4>\n          <p>Les organisations créent des emplois. Une délocalisation génère des pertes d'emplois. Les territoires sont en compétition pour attirer les entreprises.</p>\n\n          <div class=\"example\"><b>Pépinières d'entreprises :</b>&nbsp;regroupent plusieurs jeunes entreprises dans un même bâtiment, avec loyer modéré, conseils, formations et services mutualisés.</div>\n        </div>\n      </details>\n\n      <div class=\"section-title\"><span class=\"num\">03</span><h2>Comment les organisations transforment leur écosystème</h2></div>\n      <details class=\"accordion\">\n        <summary><span class=\"q-badge\">3</span> Comment les organisations transforment-elles leur écosystème ?<span class=\"chev\">⌄</span></summary>\n        <div class=\"body\">\n          <p>Les organisations transforment leur écosystème sur les plans <b>économique</b>, <b>social</b>, <b>culturel</b> et <b>écologique</b> : nouvelles infrastructures, création d'emplois, hausse de la population, mais aussi pollution et gestion des déchets.</p>\n\n          <h4>Les grappes d'entreprises (clusters)</h4>\n          <p>Entreprises du même secteur regroupées sur un même territoire pour mutualiser ressources et services (veille, formation, R&amp;D), réduire leurs coûts et bénéficier de financements publics — entraînant une spécialisation du territoire.</p>\n\n          <div class=\"def-box\"><b>RSE :</b> responsabilité sociétale des entreprises — pratiques limitant les effets négatifs sur la société. Impacte l'écosystème sur le plan économique (emploi), environnemental (impact écologique) et social (relations de confiance avec les parties prenantes).</div>\n        </div>\n      </details>",
-  "carte": "<div class=\"section-title\"><span class=\"num\">◆</span><h2>Carte mentale du chapitre</h2></div>\n\n      <div class=\"mindmap-root\">Chapitre 16<br>Les organisations et leur écosystème</div>\n      <div class=\"trunk\"></div>\n\n      <details class=\"branch c1\" open>\n        <summary><span class=\"dot\"></span><span class=\"label\">1 · L'écosystème d'une organisation</span><span class=\"chev\">⌄</span></summary>\n        <div class=\"twigs\">\n          <div class=\"twig\"><span class=\"t-title\">Territoire et parties prenantes</span><span class=\"t-desc\">Définition issue de la biologie, appliquée au management.</span></div>\n          <div class=\"twig\"><span class=\"t-title\">Écosystème numérique</span><span class=\"t-desc\">Déborde du territoire grâce aux outils numériques.</span></div>\n          <div class=\"twig\"><span class=\"t-title\">Écosystème d'affaires</span><span class=\"t-desc\">Fournisseurs, producteurs, clients, concurrents.</span></div>\n          <div class=\"twig\"><span class=\"t-title\">Écosystème d'innovation</span><span class=\"t-desc\">Acteurs interagissant en faveur de l'innovation.</span></div>\n        </div>\n      </details>\n      <div class=\"trunk\"></div>\n\n      <details class=\"branch c2\">\n        <summary><span class=\"dot\"></span><span class=\"label\">2 · Une interdépendance mutuelle</span><span class=\"chev\">⌄</span></summary>\n        <div class=\"twigs\">\n          <div class=\"twig\"><span class=\"t-title\">Ressources fournies</span><span class=\"t-desc\">Humaines, financières, matérielles, technologiques.</span></div>\n          <div class=\"twig\"><span class=\"t-title\">Stratégie d'implantation</span><span class=\"t-desc\">Diagnostic puis choix du meilleur territoire.</span></div>\n          <div class=\"twig\"><span class=\"t-title\">Création d'emplois</span><span class=\"t-desc\">Les organisations font vivre leur territoire.</span></div>\n          <div class=\"twig\"><span class=\"t-title\">Pépinières d'entreprises</span><span class=\"t-desc\">Loyer modéré, conseils, services mutualisés.</span></div>\n        </div>\n      </details>\n      <div class=\"trunk\"></div>\n\n      <details class=\"branch c3\">\n        <summary><span class=\"dot\"></span><span class=\"label\">3 · Transformer l'écosystème</span><span class=\"chev\">⌄</span></summary>\n        <div class=\"twigs\">\n          <div class=\"twig\"><span class=\"t-title\">Impacts multiples</span><span class=\"t-desc\">Économique, social, culturel, écologique.</span></div>\n          <div class=\"twig\"><span class=\"t-title\">Grappes d'entreprises</span><span class=\"t-desc\">Mutualisation, spécialisation du territoire.</span></div>\n          <div class=\"twig\"><span class=\"t-title\">RSE</span><span class=\"t-desc\">Limiter les effets négatifs sur la société.</span></div>\n          <div class=\"twig\"><span class=\"t-title\">3 dimensions de la RSE</span><span class=\"t-desc\">Économique, environnementale, sociale.</span></div>\n        </div>\n      </details>",
+  "cours": "<div class=\"intro-card\">\n        <p><mark class=\"hl\">L'écosystème</mark> désigne le territoire d'implantation d'une organisation et l'ensemble de ses parties prenantes, connectées ou non par le numérique.</p>\n        <p>Organisation et écosystème sont <mark class=\"hl teal\">interdépendants</mark> : l'un a besoin de l'autre, et chacun transforme l'autre en retour.</p>\n      </div>\n\n      <div class=\"section-title\"><span class=\"num\">01</span><h2>L'écosystème d'une organisation</h2></div>\n      <details class=\"accordion\">\n        <summary><span class=\"q-badge\">1</span> Qu'est-ce que l'écosystème d'une organisation ?<span class=\"chev\">⌄</span></summary>\n        <div class=\"body\">\n          <p>Le terme vient de la biologie : un système composé d'un environnement physique et des espèces qui y vivent. En management, l'écosystème désigne le <b>territoire d'implantation</b> d'une organisation et l'ensemble des parties prenantes qui interagissent avec elle.</p>\n\n          <p>Le numérique permet à l'écosystème de déborder de sa dimension purement territoriale : des organisations peuvent appartenir au même écosystème en étant géographiquement éloignées mais connectées.</p>\n\n          <h4>Écosystème d'affaires</h4>\n          <p>Ensemble d'acteurs d'un même secteur d'activité formant une communauté économique (fournisseurs, producteurs, clients, concurrents).</p>\n\n          <h4>Écosystème d'innovation</h4>\n          <p>Ensemble d'acteurs interagissant en faveur de l'innovation.</p>\n        </div>\n      </details>\n\n      <div class=\"section-title\"><span class=\"num\">02</span><h2>Une interdépendance mutuelle</h2></div>\n      <details class=\"accordion\">\n        <summary><span class=\"q-badge\">2</span> En quoi l'organisation et son écosystème sont-ils interdépendants ?<span class=\"chev\">⌄</span></summary>\n        <div class=\"body\">\n          <h4>L'écosystème fournit des ressources</h4>\n          <p><b>Humaines</b> (main-d'œuvre, clients, adhérents, usagers), <b>financières</b> (subventions, prêts, dons), <b>matérielles</b> (bâtiments, transports), <b>immatérielles</b> (réputation, situation géographique) et <b>technologiques</b> (infrastructures numériques, R&amp;D) — ainsi que des services publics (routes, réseaux, avantages fiscaux).</p>\n\n          <h4>L'écosystème dépend aussi des organisations</h4>\n          <p>Les organisations créent des emplois. Une délocalisation génère des pertes d'emplois. Les territoires sont en compétition pour attirer les entreprises.</p>\n\n          <div class=\"example\"><b>Pépinières d'entreprises :</b>&nbsp;regroupent plusieurs jeunes entreprises dans un même bâtiment, avec loyer modéré, conseils, formations et services mutualisés.</div>\n        </div>\n      </details>\n\n      <div class=\"section-title\"><span class=\"num\">03</span><h2>Comment les organisations transforment leur écosystème</h2></div>\n      <details class=\"accordion\">\n        <summary><span class=\"q-badge\">3</span> Comment les organisations transforment-elles leur écosystème ?<span class=\"chev\">⌄</span></summary>\n        <div class=\"body\">\n          <p>Les organisations transforment leur écosystème sur les plans <b>économique</b>, <b>social</b>, <b>culturel</b> et <b>écologique</b> : nouvelles infrastructures, création d'emplois, hausse de la population, mais aussi pollution et gestion des déchets.</p>\n\n          <div class=\"def-box\"><b>RSE :</b> responsabilité sociétale des entreprises — pratiques limitant les effets négatifs sur la société. Impacte l'écosystème sur le plan économique (emploi), environnemental (impact écologique) et social (relations de confiance avec les parties prenantes).</div>\n        </div>\n      </details>",
+  "carte": "<div class=\"section-title\"><span class=\"num\">◆</span><h2>Carte mentale du chapitre</h2></div>\n\n      <div class=\"mindmap-root\">Chapitre 16<br>Les organisations et leur écosystème</div>\n      <div class=\"trunk\"></div>\n\n      <details class=\"branch c1\" open>\n        <summary><span class=\"dot\"></span><span class=\"label\">1 · L'écosystème d'une organisation</span><span class=\"chev\">⌄</span></summary>\n        <div class=\"twigs\">\n          <div class=\"twig\"><span class=\"t-title\">Territoire et parties prenantes</span><span class=\"t-desc\">Définition issue de la biologie, appliquée au management.</span></div>\n          <div class=\"twig\"><span class=\"t-title\">Écosystème numérique</span><span class=\"t-desc\">Déborde du territoire grâce aux outils numériques.</span></div>\n          <div class=\"twig\"><span class=\"t-title\">Écosystème d'affaires</span><span class=\"t-desc\">Fournisseurs, producteurs, clients, concurrents.</span></div>\n          <div class=\"twig\"><span class=\"t-title\">Écosystème d'innovation</span><span class=\"t-desc\">Acteurs interagissant en faveur de l'innovation.</span></div>\n        </div>\n      </details>\n      <div class=\"trunk\"></div>\n\n      <details class=\"branch c2\">\n        <summary><span class=\"dot\"></span><span class=\"label\">2 · Une interdépendance mutuelle</span><span class=\"chev\">⌄</span></summary>\n        <div class=\"twigs\">\n          <div class=\"twig\"><span class=\"t-title\">Ressources fournies</span><span class=\"t-desc\">Humaines, financières, matérielles, technologiques.</span></div>\n          <div class=\"twig\"><span class=\"t-title\">Création d'emplois</span><span class=\"t-desc\">Les organisations font vivre leur territoire.</span></div>\n          <div class=\"twig\"><span class=\"t-title\">Pépinières d'entreprises</span><span class=\"t-desc\">Loyer modéré, conseils, services mutualisés.</span></div>\n        </div>\n      </details>\n      <div class=\"trunk\"></div>\n\n      <details class=\"branch c3\">\n        <summary><span class=\"dot\"></span><span class=\"label\">3 · Transformer l'écosystème</span><span class=\"chev\">⌄</span></summary>\n        <div class=\"twigs\">\n          <div class=\"twig\"><span class=\"t-title\">Impacts multiples</span><span class=\"t-desc\">Économique, social, culturel, écologique.</span></div>\n          <div class=\"twig\"><span class=\"t-title\">RSE</span><span class=\"t-desc\">Limiter les effets négatifs sur la société.</span></div>\n          <div class=\"twig\"><span class=\"t-title\">3 dimensions de la RSE</span><span class=\"t-desc\">Économique, environnementale, sociale.</span></div>\n        </div>\n      </details>",
   "flashcards": [
    {
     "part": 1,
@@ -3598,11 +3545,6 @@ window.CHAPITRES = [
    },
    {
     "part": 2,
-    "front": "Stratégie d'implantation (2 étapes)",
-    "back": "Le diagnostic (opportunités et menaces de chaque territoire), puis le choix du meilleur territoire pour atteindre ses objectifs."
-   },
-   {
-    "part": 2,
     "front": "Pourquoi l'écosystème dépend des organisations",
     "back": "Les organisations créent des emplois ; une délocalisation entraîne des pertes d'emplois sur le territoire d'origine."
    },
@@ -3620,16 +3562,6 @@ window.CHAPITRES = [
     "part": 3,
     "front": "Les 4 plans de transformation de l'écosystème",
     "back": "Économique, social, culturel et écologique."
-   },
-   {
-    "part": 3,
-    "front": "Grappes d'entreprises (clusters)",
-    "back": "Entreprises du même secteur regroupées sur un territoire pour mutualiser ressources et services (veille, formation, R&D) et réduire leurs coûts."
-   },
-   {
-    "part": 3,
-    "front": "Effet des grappes d'entreprises sur le territoire",
-    "back": "Entraînent une certaine spécialisation du territoire d'implantation."
    },
    {
     "part": 3,
@@ -3711,17 +3643,6 @@ window.CHAPITRES = [
    },
    {
     "tag": "Partie 2",
-    "q": "Quelle est la première étape de la stratégie d'implantation d'une organisation ?",
-    "options": [
-     "Le choix définitif du territoire",
-     "Le diagnostic des opportunités et menaces de chaque territoire",
-     "Le recrutement des salariés",
-     "Le dépôt du bilan comptable"
-    ],
-    "correct": 1
-   },
-   {
-    "tag": "Partie 2",
     "q": "Pourquoi un territoire a-t-il besoin des organisations qui s'y implantent ?",
     "options": [
      "Pour payer moins d'impôts",
@@ -3766,28 +3687,6 @@ window.CHAPITRES = [
    },
    {
     "tag": "Partie 3",
-    "q": "Qu'est-ce qu'une grappe d'entreprises (cluster) ?",
-    "options": [
-     "Un ensemble d'entreprises du même secteur regroupées sur un territoire pour mutualiser leurs ressources",
-     "Une holding financière internationale",
-     "Un syndicat patronal",
-     "Une entreprise cotée en Bourse"
-    ],
-    "correct": 0
-   },
-   {
-    "tag": "Partie 3",
-    "q": "Quel est un effet des grappes d'entreprises sur le territoire ?",
-    "options": [
-     "Une spécialisation du territoire d'implantation",
-     "La disparition de tous les emplois locaux",
-     "Une baisse systématique des investissements",
-     "L'interdiction de nouvelles entreprises"
-    ],
-    "correct": 0
-   },
-   {
-    "tag": "Partie 3",
     "q": "Que signifie l'acronyme RSE ?",
     "options": [
      "Réseau social d'entreprise",
@@ -3809,7 +3708,7 @@ window.CHAPITRES = [
     "correct": 0
    }
   ],
-  "partiel": false,
+  "partiel": true,
   "ajoutAValider": false
  }
 ];
