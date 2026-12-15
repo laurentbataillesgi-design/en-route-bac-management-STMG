@@ -449,7 +449,7 @@
     h('<div class="card"><h2>Tes données</h2><p>Ta progression et tes brouillons restent uniquement sur ce téléphone. Rien n\'est envoyé sur Internet, il n\'y a ni compte ni statistiques.</p>' +
       '<button class="btn ghost block" id="reset">Effacer ma progression</button></div>' +
       '<div class="card"><h2>Installer l\'appli</h2><p class="small"><b>Android (Chrome)</b> : menu ⋮ puis « Installer l\'application ».</p><p class="small"><b>iPhone (Safari)</b> : bouton Partager puis « Sur l\'écran d\'accueil ».</p><p class="small muted">Une fois installée, l\'appli fonctionne sans connexion.</p></div>' +
-      '<p class="small muted" style="text-align:center">Version 1.0</p>');
+      '<p class="small muted" style="text-align:center">Version 1.1</p>');
     document.getElementById("reset").onclick = function () {
       if (this.dataset.c) { S = { fc: {}, quiz: {}, exos: {}, bac: {} }; save(); this.textContent = "Progression effacée"; delete this.dataset.c; }
       else { this.dataset.c = 1; this.textContent = "Toucher encore pour confirmer"; }
@@ -589,48 +589,93 @@
     }).join(" ");
   }
   function tagM(m) { return '<span class="pill" style="color:' + COLC[m] + '">' + esc(SY.matieres[m].nom) + "</span>"; }
+  var SOFT = { MG1: "var(--accent-soft)", SG1: "var(--amber-soft)", MGT: "var(--teal-soft)" };
+  var ILOTS = {
+    MG1: { x: 8, y: 30, w: 150, h: 180, gap: 34 },
+    SG1: { x: 202, y: 30, w: 150, h: 180, gap: 30 },
+    MGT: { x: 62, y: 270, w: 236, h: 140, gap: 38 }
+  };
+  var PAIRES = [["MG1", "SG1"], ["MG1", "MGT"], ["SG1", "MGT"]];
+  function pontsPaire(a, b) { return SY.ponts.map(function (p, i) { p.i = i; return p; }).filter(function (p) { var ma = noeud(p.a).m, mb = noeud(p.b).m; return (ma === a && mb === b) || (ma === b && mb === a); }); }
+  function centre(m) { var I = ILOTS[m]; return [I.x + I.w / 2, I.y + I.h / 2]; }
+  function carteLien(p, depuis) {
+    var A = noeud(p.a), B = noeud(p.b);
+    if (depuis && B.id === depuis) { var t = A; A = B; B = t; }
+    var bi = SY.noeuds.indexOf(B), ai = SY.noeuds.indexOf(A);
+    return '<div class="card"><p style="margin:0 0 6px"><b>' + esc(p.notion) + "</b></p><p>" + esc(p.phrase) + "</p>" +
+      (depuis ? "" : '<p class="small">' + tagM(A.m) + " " + esc(A.n + " · " + A.titre) + "</p>") +
+      '<p class="small">' + tagM(B.m) + " " + esc(B.n + " · " + B.titre) + "</p>" +
+      '<div class="row">' + (depuis ? "" : '<a class="btn ghost" href="#synapse-n' + ai + '">' + esc(SY.matieres[A.m].nom + " " + A.n) + " ›</a> ") +
+      '<a class="btn ghost" href="#synapse-n' + bi + '">' + (depuis ? "Suivre le lien" : esc(SY.matieres[B.m].nom + " " + B.n)) + " ›</a> " + (depuis ? lienChap(B) : "") + "</div></div>";
+  }
   function viewSynapse(sel) {
     bare(false); notabs(true);
     if (sel === "defi") { viewDefi(); return; }
     setHeader("Parcours synaptique", "#menu");
-    var idx = sel != null && sel !== "" ? +sel.replace("n", "") : -1, cur = SY.noeuds[idx];
-    var W = 360, top = 46, gap = 40, X = { MG1: 48, SG1: 180, MGT: 312 }, pos = {}, H = 0;
+    var cur = null, paire = null;
+    if (sel && sel.charAt(0) === "n") cur = SY.noeuds[+sel.slice(1)] || null;
+    if (sel && sel.charAt(0) === "b") PAIRES.forEach(function (pr) { if (sel === "b" + pr[0] + pr[1]) paire = pr; });
+    // positions : une ligne par thème du programme, à l'intérieur de chaque îlot
+    var pos = {};
     COLS.forEach(function (m) {
-      SY.noeuds.filter(function (n) { return n.m === m; }).forEach(function (n, k) { pos[n.id] = [X[m], top + k * gap]; H = Math.max(H, top + k * gap); });
+      var I = ILOTS[m], rows = {}, order = [];
+      SY.noeuds.forEach(function (n) { if (n.m !== m) return; var t = n.n.split(".")[0]; if (!rows[t]) { rows[t] = []; order.push(t); } rows[t].push(n); });
+      var y0 = I.y + 52, dy = Math.min(36, (I.h - 64) / Math.max(1, order.length - 1));
+      order.forEach(function (t, r) {
+        rows[t].forEach(function (n, k) { pos[n.id] = [I.x + I.w / 2 + (k - (rows[t].length - 1) / 2) * I.gap, y0 + r * dy]; });
+      });
     });
-    H += 30;
-    var lit = cur ? pontsDe(cur.id) : [];
-    var lines = SY.ponts.map(function (p) {
+    var actifs = cur ? pontsDe(cur.id) : paire ? pontsPaire(paire[0], paire[1]) : [];
+    var linked = {}; actifs.forEach(function (p) { linked[p.a] = 1; linked[p.b] = 1; });
+    var focus = cur || paire;
+    // ponts entre îlots (vue d'ensemble)
+    var ponts = PAIRES.map(function (pr) {
+      var a = centre(pr[0]), b = centre(pr[1]), on = paire && paire === pr, off = focus && !on;
+      return '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="' + (on ? "var(--ink)" : "var(--line)") + '" stroke-width="10" stroke-linecap="round"' + (off ? ' opacity=".4"' : "") + "/>";
+    }).join("");
+    var badges = PAIRES.map(function (pr) {
+      var a = centre(pr[0]), b = centre(pr[1]), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, n = pontsPaire(pr[0], pr[1]).length, on = paire && paire === pr;
+      return '<a href="#synapse-b' + pr[0] + pr[1] + '"' + (focus && !on ? ' opacity=".35"' : "") + '><circle cx="' + mx + '" cy="' + my + '" r="17" fill="' + (on ? "var(--ink)" : "var(--surface)") + '" stroke="var(--ink)" stroke-width="2"/>' +
+        '<text x="' + mx + '" y="' + (my + 5) + '" text-anchor="middle" font-size="14" font-weight="800" fill="' + (on ? "var(--surface)" : "var(--ink)") + '">' + n + "</text></a>";
+    }).join("");
+    var ilots = COLS.map(function (m) {
+      var I = ILOTS[m], off = paire ? paire.indexOf(m) < 0 : false;
+      if (cur) off = !SY.noeuds.some(function (n) { return n.m === m && (linked[n.id] || n.id === cur.id); });
+      return '<rect x="' + I.x + '" y="' + I.y + '" width="' + I.w + '" height="' + I.h + '" rx="22" fill="' + SOFT[m] + '" stroke="' + COLC[m] + '" stroke-width="2"' + (off ? ' opacity=".45"' : "") + "/>" +
+        '<text x="' + (I.x + I.w / 2) + '" y="' + (I.y + 24) + '" text-anchor="middle" font-size="13" font-weight="800" fill="' + COLC[m] + '">' + esc(SY.matieres[m].nom) + "</text>";
+    }).join("");
+    var fils = actifs.map(function (p) {
       var a = pos[p.a], b = pos[p.b]; if (!a || !b) return "";
-      var on = cur && (p.a === cur.id || p.b === cur.id), mx = (a[0] + b[0]) / 2;
-      return '<path d="M' + a[0] + "," + a[1] + " C" + mx + "," + a[1] + " " + mx + "," + b[1] + " " + b[0] + "," + b[1] + '" fill="none" stroke="' + (on ? "var(--ink)" : "var(--line)") + '" stroke-width="' + (on ? 3 : 2) + '"' + (cur && !on ? ' opacity=".35"' : "") + "/>";
+      var mx = (a[0] + b[0]) / 2 + (180 - (a[0] + b[0]) / 2) * 0.35, my = (a[1] + b[1]) / 2 + (230 - (a[1] + b[1]) / 2) * 0.35;
+      return '<path d="M' + a[0] + "," + a[1] + " Q" + mx + "," + my + " " + b[0] + "," + b[1] + '" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/>';
     }).join("");
-    var heads = COLS.map(function (m) { return '<text x="' + X[m] + '" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="' + COLC[m] + '">' + esc(SY.matieres[m].nom) + "</text>"; }).join("");
-    var linked = {}; lit.forEach(function (p) { linked[p.a] = 1; linked[p.b] = 1; });
     var dots = SY.noeuds.map(function (n, i) {
-      var p = pos[n.id], has = pontsDe(n.id).length, isCur = cur && n.id === cur.id, dim = cur && !linked[n.id] && !isCur;
-      return '<a href="#synapse-n' + i + '"><circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (isCur ? 17 : 14) + '" fill="' + (has ? COLC[n.m] : "var(--surface-2)") + '" stroke="' + (isCur ? "var(--ink)" : "var(--surface)") + '" stroke-width="3"' + (dim ? ' opacity=".35"' : "") + "/>" +
-        '<text x="' + p[0] + '" y="' + (p[1] + 4) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + (has ? "#fff" : "var(--muted)") + '"' + (dim ? ' opacity=".5"' : "") + ">" + n.n + "</text></a>";
+      var p = pos[n.id], has = pontsDe(n.id).length, isCur = cur && n.id === cur.id, dim = focus && !linked[n.id] && !isCur;
+      return '<a href="#synapse-n' + i + '"><circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (isCur ? 16 : 13) + '" fill="' + (has ? COLC[n.m] : "var(--surface)") + '" stroke="' + (isCur || linked[n.id] ? "var(--ink)" : has ? "var(--surface)" : COLC[n.m]) + '" stroke-width="' + (isCur || linked[n.id] ? 3 : 2) + '"' + (dim ? ' opacity=".3"' : "") + "/>" +
+        '<text x="' + p[0] + '" y="' + (p[1] + 4) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + (has ? "#fff" : COLC[n.m]) + '"' + (dim ? ' opacity=".4"' : "") + ">" + n.n + "</text></a>";
     }).join("");
-    var nb = Object.keys(S.syn).length;
-    var panel;
-    if (!cur) {
-      panel = '<div class="card"><h2>Relie les notions</h2><p>Chaque point est une question du programme officiel. Les traits relient les notions qui se retrouvent d\'une matière ou d\'une année à l\'autre.</p><p class="small muted">Touche un point coloré pour voir ses liens. Synapses explorées : <b>' + nb + " / " + SY.ponts.length + "</b></p>" +
+    var nb = Object.keys(S.syn).length, panel;
+    var boutonsPaires = PAIRES.map(function (pr) {
+      var n = pontsPaire(pr[0], pr[1]).length;
+      return '<a class="item" href="#synapse-b' + pr[0] + pr[1] + '"><span class="num">' + n + '</span><span class="txt"><span style="color:' + COLC[pr[0]] + '">' + esc(SY.matieres[pr[0]].nom) + '</span> ↔ <span style="color:' + COLC[pr[1]] + '">' + esc(SY.matieres[pr[1]].nom) + "</span><small>" + n + " notion" + (n > 1 ? "s" : "") + " en commun</small></span></a>";
+    }).join("");
+    if (!cur && !paire) {
+      panel = '<div class="card"><h2>Trois îlots, des ponts</h2><p>Chaque îlot est une matière, chaque ligne de points un thème du programme officiel. Les nombres sur les ponts indiquent combien de notions relient deux îlots.</p><p class="small muted">Touche un pont pour voir ses liens, ou un point pour suivre une question. Un point blanc n\'a pas encore de lien. Synapses explorées : <b>' + nb + " / " + SY.ponts.length + "</b></p>" +
         '<div class="bar"><i style="width:' + Math.round(100 * nb / SY.ponts.length) + '%"></i></div></div>' +
-        '<a class="btn block" href="#synapse-defi">Défi synapse : retrouve les liens</a>';
+        '<div class="theme-h">Les ponts</div><div class="list">' + boutonsPaires + "</div>" +
+        '<a class="btn block" style="margin-top:12px" href="#synapse-defi">Défi synapse : retrouve les liens</a>';
+    } else if (paire) {
+      actifs.forEach(function (p) { S.syn[p.i] = true; }); save();
+      panel = '<div class="card"><h2>' + esc(SY.matieres[paire[0]].nom) + " ↔ " + esc(SY.matieres[paire[1]].nom) + '</h2><p class="small muted">' + actifs.length + " notion" + (actifs.length > 1 ? "s" : "") + " en commun entre ces deux îlots.</p></div>" +
+        actifs.map(function (p) { return carteLien(p, null); }).join("") + '<a class="btn ghost block" href="#synapse">Voir toute la carte</a>';
     } else {
-      lit.forEach(function (p) { S.syn[p.i] = true; }); save();
+      actifs.forEach(function (p) { S.syn[p.i] = true; }); save();
       panel = '<div class="card">' + tagM(cur.m) + '<h2 style="margin-top:8px">' + esc(cur.n + " · " + cur.titre) + '</h2><p class="small muted">' + esc(cur.theme) + "</p>" +
         '<p class="small"><b>Notions :</b> ' + cur.notions.map(esc).join(" · ") + "</p><p>" + lienChap(cur) + "</p></div>" +
-        (lit.length ? '<div class="theme-h">' + lit.length + " lien" + (lit.length > 1 ? "s" : "") + "</div>" : '<p class="muted small">Cette question n\'a pas encore de lien avec les deux autres matières.</p>') +
-        lit.map(function (p) {
-          var o = noeud(p.a === cur.id ? p.b : p.a), oi = SY.noeuds.indexOf(o);
-          return '<div class="card"><p style="margin:0 0 6px"><b>' + esc(p.notion) + "</b></p><p>" + esc(p.phrase) + "</p>" +
-            '<p class="small">' + tagM(o.m) + " " + esc(o.n + " · " + o.titre) + "</p>" +
-            '<div class="row"><a class="btn ghost" href="#synapse-n' + oi + '">Suivre le lien ›</a> ' + lienChap(o) + "</div></div>";
-        }).join("") + '<a class="btn ghost block" href="#synapse">Voir toute la carte</a>';
+        (actifs.length ? '<div class="theme-h">' + actifs.length + " lien" + (actifs.length > 1 ? "s" : "") + " vers les autres îlots</div>" : '<p class="muted small">Cette question n\'a pas encore de lien avec les deux autres îlots.</p>') +
+        actifs.map(function (p) { return carteLien(p, cur.id); }).join("") + '<a class="btn ghost block" href="#synapse">Voir toute la carte</a>';
     }
-    h('<div class="card" style="padding:8px"><svg viewBox="0 0 ' + W + " " + H + '" width="100%" role="img" aria-label="Carte des liens entre les programmes">' + heads + lines + dots + "</svg></div>" + panel);
+    h('<div class="card" style="padding:8px"><svg viewBox="0 0 360 418" width="100%" role="img" aria-label="Carte en trois îlots des liens entre les programmes">' + ponts + ilots + badges + fils + dots + "</svg></div>" + panel);
   }
   function viewDefi() {
     setHeader("Défi synapse", "#synapse");
