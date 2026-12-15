@@ -535,7 +535,7 @@
   }
 
   /* ---------- Réglages ---------- */
-  var VERSION_APP = "1.7";
+  var VERSION_APP = "1.8";
   function viewReglages() {
     setHeader("Réglages", "#menu"); setTab("home");
     h('<div class="card"><h2>Affichage et son</h2><div class="row"><button class="btn ghost" data-toggle="theme"></button><button class="btn ghost" data-toggle="son"></button></div></div>' +
