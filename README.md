@@ -1,14 +1,15 @@
-# En route pour le bac Management
+# En route pour le bac
 
 Application de révision du management en série STMG (Première et Terminale), pour Android et iPhone.
 
-**Ouvrir l'appli :** https://laurentbataillesgi-design.github.io/en-route-bac-management-STMG/
+**Installer l'appli (Android et iPhone) :** https://laurentbataillesgi-design.github.io/en-route-bac-management-STMG/install.html
 
 ![QR code](qr-code.png)
 
 ## Installer sur le téléphone
-- **Android (Chrome)** : ouvrir le lien, menu ⋮, puis « Installer l'application ».
-- **iPhone (Safari)** : ouvrir le lien, bouton Partager, puis « Sur l'écran d'accueil ».
+- **Android** : flasher le QR code, puis « Télécharger l'appli » (fichier APK, tout le contenu est dedans).
+- **iPhone (Safari)** : flasher le QR code, ouvrir l'appli, bouton Partager, puis « Sur l'écran d'accueil ».
+- Version web : https://laurentbataillesgi-design.github.io/en-route-bac-management-STMG/
 
 Une fois installée, l'appli fonctionne sans connexion. Aucune donnée personnelle n'est collectée : la progression reste sur le téléphone.
 
