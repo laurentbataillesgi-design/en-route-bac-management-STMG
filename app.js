@@ -535,7 +535,7 @@
   }
 
   /* ---------- Réglages ---------- */
-  var VERSION_APP = "1.6";
+  var VERSION_APP = "1.7";
   function viewReglages() {
     setHeader("Réglages", "#menu"); setTab("home");
     h('<div class="card"><h2>Affichage et son</h2><div class="row"><button class="btn ghost" data-toggle="theme"></button><button class="btn ghost" data-toggle="son"></button></div></div>' +
@@ -561,16 +561,16 @@
   var COPY = '<p class="copy">© 2026 Shift Core – Tous droits réservés</p>';
   function viewSplash() {
     bare(true);
-    h('<div class="splash"><img class="logo" src="icons/logo.svg" alt="" width="148" height="148">' +
+    h('<div class="splash"><div class="floats" aria-hidden="true"><span>🚀</span><span>💼</span><span>📈</span><span>🎯</span><span>💡</span><span>🏆</span></div><img class="logo" src="icons/logo.svg" alt="" width="148" height="148">' +
       '<h1>En route pour le bac <em>Management</em></h1>' +
-      '<p>Réviser le management de STMG, de la Première à l\'épreuve du bac.</p>' +
-      '<a class="btn big" href="#menu">Entrée</a>' + COPY + "</div>");
+      '<p>Révise, gagne de l\'XP et fais grandir ta boîte. Objectif : le bac ! 🎯</p>' +
+      '<a class="btn big" href="#menu">C\'est parti 🚀</a>' + COPY.replace("</p>", " · v" + VERSION_APP + "</p>") + "</div>");
   }
   var MENU = [
-    ["premiere", "1", "Révision Première STMG", "Cours, carte mentale, flashcards et quiz des 14 chapitres", true],
-    ["accueil", "T", "Terminale Management STMG", "Cours, flashcards, quiz, exercices, sujet de bac, calculs", true],
-    ["synapse", "∞", "Parcours synaptique", "Les liens entre Management 1re, SDGN 1re et Management Tle", true],
-    ["versbac", "★", "En route pour le bac", "Toutes les notions de Première et de Terminale", true],
+    ["premiere", "📘", "Révision Première STMG", "Cours, carte mentale, flashcards et quiz des 14 chapitres", true],
+    ["accueil", "🎓", "Terminale Management STMG", "Cours, flashcards, quiz, exercices, sujet de bac, calculs", true],
+    ["synapse", "🧠", "Parcours synaptique", "Les liens entre Management 1re, SDGN 1re et Management Tle", true],
+    ["versbac", "🏁", "En route pour le bac", "Toutes les notions de Première et de Terminale", true],
     ["lexique", "📖", "Vocabulaire de gestion", "Les mots indispensables et leur définition", true],
     ["avis-nouveau", "💬", "Suggérer une amélioration", "Signale une erreur ou propose une idée", true]
   ];
@@ -583,10 +583,10 @@
     h('<div class="menu-head"><img src="icons/logo.svg" alt="" width="56" height="56"><div><h1>En route pour le bac <em>Management</em></h1><p class="small muted">J-' +
       Math.max(0, Math.ceil((DATE_BAC - Date.now()) / DAY)) + ' avant l\'écrit du 16 juin 2027</p></div></div>' +
       '<div class="menu">' + boite + MENU.map(function (m) {
-        return '<a class="tile' + (m[4] ? "" : " soon") + '" href="#' + m[0] + '"><span class="tico">' + m[1] + '</span><span class="tt"><b>' + m[2] + "</b><small>" + m[3] + "</small></span>" +
+        return '<a class="tile c' + (MENU.indexOf(m) % 6) + (m[4] ? "" : " soon") + '" href="#' + m[0] + '"><span class="tico">' + m[1] + '</span><span class="tt"><b>' + m[2] + "</b><small>" + m[3] + "</small></span>" +
           (m[4] ? '<span class="go">Ouvrir ›</span>' : '<span class="pill warn">bientôt</span>') + "</a>";
       }).join("") + '</div><div class="row toggles"><button class="btn ghost small" data-toggle="theme"></button><button class="btn ghost small" data-toggle="son"></button></div>' +
-      '<p class="small muted" style="text-align:center;margin-top:14px">Aucune donnée ne quitte ton téléphone. <a href="#reglages">Réglages</a></p>' + COPY);
+      '<p class="small muted" style="text-align:center;margin-top:14px">Aucune donnée ne quitte ton téléphone. <a href="#reglages">Réglages</a></p>' + COPY.replace("</p>", " · v" + VERSION_APP + "</p>"));
     refreshToggles();
   }
 
@@ -1391,6 +1391,14 @@
 
   /* ---------- Hors ligne ---------- */
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-    try { navigator.serviceWorker.register("sw.js"); } catch (e) {}
+    try {
+      // Mise à jour automatique : dès qu'une nouvelle version est publiée, l'appli se recharge toute seule.
+      var hadCtrl = !!navigator.serviceWorker.controller, reloaded = false;
+      navigator.serviceWorker.addEventListener("controllerchange", function () { if (hadCtrl && !reloaded) { reloaded = true; location.reload(); } });
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (reg) {
+        reg.update();
+        document.addEventListener("visibilitychange", function () { if (!document.hidden) reg.update(); });
+      });
+    } catch (e) {}
   }
 })();

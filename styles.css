@@ -433,3 +433,55 @@ header .hb,header .back{width:34px;height:34px;font-size:16px}
 .recap dd{margin:2px 0 0;font-size:15px}
 .recap .msg{background:var(--surface-2);padding:10px 12px;border-radius:var(--radius-m);white-space:normal}
 .sel{user-select:all;-webkit-user-select:all;word-break:break-all}
+/* ===== v1.7 : look « appli mobile » ===== */
+:root{--radius-l:24px;--grad:linear-gradient(135deg,#FF3D7F 0%,#FF8A3D 100%);--grad2:linear-gradient(135deg,#7B61FF 0%,#2FB5E8 100%)}
+body{background:radial-gradient(1200px 500px at 100% -10%,rgba(255,61,127,.10),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(123,97,255,.10),transparent 60%),var(--bg);background-attachment:fixed}
+h1,h2,h3{font-family:var(--sans);font-weight:800;letter-spacing:-.02em}
+.btn{background:var(--grad);color:#fff;box-shadow:0 6px 16px -6px rgba(255,61,127,.6);transition:transform .12s}
+.btn:active,.tile:active,.item:active,.opt:active,.kpi:active,.badge:active{transform:scale(.97)}
+.btn.ghost{box-shadow:none}
+.btn.teal{background:linear-gradient(135deg,#12B886,#1E7F72);box-shadow:0 6px 16px -6px rgba(18,184,134,.6)}
+.card{border:0;border-radius:var(--radius-l);box-shadow:0 2px 6px rgba(27,29,41,.05),0 14px 30px -18px rgba(27,29,41,.35)}
+.item{border-radius:18px!important}
+.fade{animation:slidein .28s ease-out}
+@keyframes slidein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* Écran de démarrage */
+.splash{position:relative;overflow:hidden;background:var(--grad2);color:#fff;border-radius:0 0 32px 32px;margin:-16px -16px 0;padding:48px 20px 36px;min-height:100vh}
+.splash h1{color:#fff;font-size:36px}.splash h1 em{color:#FFD166}
+.splash p{color:#fff;opacity:.92;font-size:17px}
+.splash .logo{animation:bob 3s ease-in-out infinite;box-shadow:0 18px 40px -12px rgba(0,0,0,.45)}
+@keyframes bob{50%{transform:translateY(-10px) rotate(-3deg)}}
+.splash .btn.big{background:#fff;color:#FF3D7F;font-size:19px;box-shadow:0 10px 30px -8px rgba(0,0,0,.4);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+.splash .copy{color:#fff;opacity:.8}
+.floats span{position:absolute;font-size:30px;opacity:.25;animation:floaty 7s ease-in-out infinite}
+.floats span:nth-child(1){left:8%;top:12%}.floats span:nth-child(2){right:10%;top:18%;animation-delay:-1s}
+.floats span:nth-child(3){left:12%;bottom:22%;animation-delay:-2s}.floats span:nth-child(4){right:14%;bottom:30%;animation-delay:-3s}
+.floats span:nth-child(5){left:46%;top:6%;animation-delay:-4s}.floats span:nth-child(6){right:42%;bottom:8%;animation-delay:-5s}
+@keyframes floaty{50%{transform:translateY(-18px) rotate(12deg)}}
+/* Menu : cartes colorées */
+.menu{gap:14px}
+.tile{border:0;color:#fff;min-height:96px;box-shadow:0 12px 26px -14px rgba(0,0,0,.5);transition:transform .12s}
+.tile .tt b{font-family:var(--sans);font-weight:800;color:#fff;font-size:18px}
+.tile .tt small{color:#fff;opacity:.9}
+.tile .go{color:#fff;font-weight:700;opacity:.95}
+.tile .tico{background:rgba(255,255,255,.22);font-size:28px;width:56px;height:56px;border-radius:18px;color:#fff}
+.tile.c0{background:linear-gradient(135deg,#2FB5E8,#4C6FFF)}
+.tile.c1{background:linear-gradient(135deg,#FF3D7F,#FF8A3D)}
+.tile.c2{background:linear-gradient(135deg,#7B61FF,#C04CFD)}
+.tile.c3{background:linear-gradient(135deg,#12B886,#2FB5E8)}
+.tile.c4{background:linear-gradient(135deg,#FFB020,#FF6B3D)}
+.tile.c5{background:linear-gradient(135deg,#5C6370,#1B1D29)}
+.boite-tile{background:linear-gradient(135deg,#1B1D29,#3B2D6B)!important;border:2px solid #FFD166!important}
+.menu-head h1{font-size:24px}.menu-head h1 em{color:#FF3D7F}
+/* Barre du bas */
+nav.tabbar{background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+nav.tabbar a .ico{font-size:22px;filter:grayscale(.7);opacity:.7;transition:transform .15s}
+nav.tabbar a.on .ico{filter:none;opacity:1;transform:translateY(-2px) scale(1.15)}
+nav.tabbar a.on{color:#FF3D7F}
+/* Quiz */
+.opt{border-radius:16px!important;transition:transform .1s}
+.opt.good{animation:yes .4s}.opt.bad{animation:no .35s}
+@keyframes yes{40%{transform:scale(1.04)}}
+@keyframes no{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.score{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent!important}
