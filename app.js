@@ -1244,11 +1244,11 @@
   }
   /* Dans l'APK : le PDF est écrit dans l'appli puis proposé au partage (mail, etc.). */
   function partagerNatif(bytes, nom, obj, mail) {
-    var P = window.Capacitor.Plugins, st = document.getElementById("shst"), b64 = "";
+    var C = window.Capacitor, st = document.getElementById("shst"), b64 = "";
     for (var i = 0; i < bytes.length; i += 8192) b64 += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
     b64 = btoa(b64);
-    P.Filesystem.writeFile({ path: nom, data: b64, directory: "CACHE" }).then(function (r) {
-      return P.Share.share({ title: obj, text: obj + " : à envoyer à " + mail, files: [r.uri], dialogTitle: "Envoyer le PDF" });
+    C.nativePromise("Filesystem", "writeFile", { path: nom, data: b64, directory: "CACHE" }).then(function (r) {
+      return C.nativePromise("Share", "share", { title: obj, text: obj + " : à envoyer à " + mail, files: [r.uri], dialogTitle: "Envoyer le PDF" });
     }).catch(function (e) {
       if (st && !/cancel/i.test(String(e && e.message))) st.textContent = "Le partage n'a pas fonctionné. Recommence ou utilise le bouton « Ouvrir ma messagerie ».";
     });
