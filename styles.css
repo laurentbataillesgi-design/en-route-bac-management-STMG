@@ -330,3 +330,18 @@ main a.pill{text-decoration:none}
 .step .sb b{display:block;font-size:14.5px}
 .step .sb small{color:var(--muted);font-size:12px}
 .step.cur .sb{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-m);padding:10px 12px;box-shadow:var(--shadow)}
+/* Sujets de bac : documents et corrigés en images */
+img.scan{display:block;width:100%;height:auto;max-width:100%;background:#fff;border:1px solid var(--line);border-radius:var(--radius-m);margin:8px 0;padding:4px;box-sizing:border-box}
+details.docimg{border-top:1px solid var(--line);padding:2px 0}
+details.docimg>summary{font-size:14px}
+details.corrige>summary{color:var(--teal)}
+.avant{background:var(--surface-2);border-radius:var(--radius-m);padding:8px 12px;margin:10px 0 6px}
+.probleme{border-left:3px solid var(--accent);padding-left:10px}
+.notes{border-top:1px dashed var(--line);margin-top:8px;padding-top:4px}
+.btn.small{font-size:13px;padding:7px 12px}
+img.scan{cursor:zoom-in}
+.zoom{position:fixed;inset:0;z-index:100;background:rgba(20,16,18,.92);display:flex;flex-direction:column}
+.zoom>button{align-self:flex-end;margin:10px}
+.zoom .zw{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 8px 16px}
+.zoom .zw img{display:block;width:auto;max-width:none;min-width:100%;background:#fff;border-radius:6px}
+@media (min-width:1100px){.zoom .zw img{margin:0 auto;min-width:0}}

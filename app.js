@@ -101,7 +101,7 @@
       '<div class="list">' +
       '<a class="item" href="#chapitres"><span class="num">16</span><span class="txt">Les chapitres<small>Cours, carte mentale, flashcards, quiz</small></span></a>' +
       '<a class="item" href="#exos"><span class="num">✎</span><span class="txt">Exercices express<small>' + EXOS.length + " petits cas de 5 à 10 minutes, avec corrigé</small></span></a>" +
-      '<a class="item" href="#bac"><span class="num">§</span><span class="txt">Atelier sujet de bac<small>Rédiger avec la méthode DRP, puis comparer au corrigé</small></span></a>' +
+      '<a class="item" href="#bac"><span class="num">§</span><span class="txt">Sujets de bac<small>' + BAC.length + ' sujets complets avec corrigé, méthode DRP</small></span></a>' +
       '<a class="item" href="#calculs"><span class="num">%</span><span class="txt">Entraînement aux calculs<small>Coût de revient, marges, valeur ajoutée… avec des chiffres qui changent</small></span></a>' +
       '<a class="item" href="#methode"><span class="num">D</span><span class="txt">Méthode et verbes de consigne<small>Définir, Répondre, Prouver</small></span></a>' +
       "</div>" +
@@ -291,57 +291,139 @@
   }
 
   /* ---------- Atelier sujet de bac ---------- */
-  function viewBac() {
-    setHeader("Atelier sujet de bac", "#accueil"); setTab("bac");
-    var out = '<div class="card"><h2>Le principe</h2><p>Lis le contexte et les documents, rédige ta réponse en trois paragraphes <b>D</b>éfinir, <b>R</b>épondre, <b>P</b>rouver, puis compare avec le corrigé et évalue-toi.</p>' +
-      '<p class="small muted">Rappel de l\'épreuve : 3 dossiers de 3 à 5 questions, barème sur 100 ramené sur 20, dont 2 points pour l\'orthographe et la syntaxe.</p></div><div class="list">';
-    BAC.forEach(function (s) {
-      out += '<a class="item" href="#bac-' + s.id + '"><span class="num">§</span><span class="txt">' + esc(s.titre) + "<small>" + esc(s.sousTitre) + "</small></span></a>";
+  var IMG = "bac/img/", IMGCACHE = "revbac-img";
+  function sujetImgs(s) {
+    var l = [];
+    s.documents.forEach(function (d) { d.img.forEach(function (i) { l.push(IMG + i[0]); }); });
+    s.dossiers.forEach(function (D) { D.questions.forEach(function (q) { q.corr.forEach(function (i) { l.push(IMG + i[0]); }); }); });
+    return l;
+  }
+  // Images chargées seulement à l'ouverture du volet (économise les données mobiles).
+  function scans(list, alt) {
+    return list.map(function (i) {
+      return '<img class="scan" data-src="' + IMG + i[0] + '" width="' + i[1] + '" height="' + i[2] + '" alt="' + esc(alt) + '">';
+    }).join("");
+  }
+  // Toucher une image l'ouvre en grand (défilement et zoom possibles).
+  function zoom(src, alt) {
+    var z = document.createElement("div"); z.className = "zoom";
+    z.innerHTML = '<button class="btn small" aria-label="Fermer">✕ Fermer</button><div class="zw"><img src="' + src + '" alt="' + esc(alt) + '"></div>';
+    z.querySelector("button").onclick = function () { z.remove(); };
+    window.addEventListener("hashchange", function f() { z.remove(); window.removeEventListener("hashchange", f); });
+    document.body.appendChild(z);
+  }
+  function armScans() {
+    $main.querySelectorAll("img.scan").forEach(function (im) { im.onclick = function () { if (!im.dataset.src) zoom(im.src, im.alt); }; });
+    $main.querySelectorAll("details").forEach(function (d) {
+      d.addEventListener("toggle", function () {
+        if (d.open) d.querySelectorAll("img[data-src]").forEach(function (im) { im.src = im.dataset.src; im.removeAttribute("data-src"); });
+      });
     });
-    h(out + '</div><p class="small muted">D\'autres sujets seront ajoutés ici.</p>');
+  }
+  function docFold(doc) {
+    return '<details class="fold docimg"><summary>Document ' + doc.n + " · " + esc(doc.titre) + "</summary>" + scans(doc.img, "Document " + doc.n) + "</details>";
+  }
+  function allQ(s) {
+    var l = [];
+    s.dossiers.forEach(function (D) { D.questions.forEach(function (q) { l.push({ q: q, D: D }); }); });
+    return l;
+  }
+  function viewBac() {
+    setHeader("Sujets de bac", "#accueil"); setTab("bac");
+    var out = '<div class="card"><h2>Le principe</h2><p>Choisis un sujet, lis le contexte et les documents, rédige ta réponse en trois temps <b>D</b>éfinir, <b>R</b>épondre, <b>P</b>rouver, puis compare avec le corrigé et évalue-toi.</p>' +
+      '<p class="small muted">' + BAC.length + ' sujets complets, avec leur corrigé. L\'épreuve : 4 heures, 3 dossiers, barème sur 100 ramené sur 20, dont 2 points pour l\'orthographe et la syntaxe.</p></div>';
+    var groups = {};
+    BAC.forEach(function (s) { (groups[s.session] = groups[s.session] || []).push(s); });
+    Object.keys(groups).sort(function (x, y) {
+      var a = groups[x][0], b = groups[y][0];
+      return (b.annee - a.annee) || ((/blanc/.test(y) ? 1 : 0) - (/blanc/.test(x) ? 1 : 0)) || x.localeCompare(y);
+    }).forEach(function (k) {
+      out += '<div class="theme-h">' + esc(k) + '</div><div class="list">' + groups[k].map(function (s) {
+        var n = allQ(s).filter(function (x, i) { return S.bac["bac-" + s.id + "-" + i + "-R"]; }).length;
+        return '<a class="item" href="#bac-' + s.id + '"><span class="num">§</span><span class="txt">' + esc(s.titre) + "<small>" + esc(s.probleme) + "</small></span>" +
+          (n ? '<span class="pill">' + n + " rép.</span>" : "") + "</a>";
+      }).join("") + "</div>";
+    });
+    h(out);
   }
   function viewSujet(id, qi) {
     var s = BAC.filter(function (x) { return x.id === id; })[0];
     if (!s) { location.hash = "#bac"; return; }
-    var d = s.dossier;
     setTab("bac");
-    if (qi == null) {
+    var Q = allQ(s);
+    function docsOf(D) { return D.docs.map(function (n) { return s.documents.filter(function (d) { return d.n === n; })[0]; }).filter(Boolean); }
+    if (qi == null || !Q[qi]) {
       setHeader(esc(s.titre), "#bac");
-      var out = '<div class="card"><h2>Contexte</h2>' + s.intro.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") +
-        '<p><b>Problématique :</b> ' + esc(s.probleme) + "</p></div>" +
-        '<div class="card"><h2>' + esc(d.titre) + "</h2>" + d.contexte.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + "</div>" +
-        '<div class="theme-h">Documents</div>' +
-        d.documents.map(function (doc) {
-          return '<details class="fold card"><summary>Document ' + doc.n + " · " + esc(doc.titre) + "</summary>" + doc.paras.map(function (p) { return '<p class="small">' + esc(p) + "</p>"; }).join("") + "</details>";
-        }).join("") +
-        '<div class="theme-h">Questions</div><div class="list">' +
-        d.questions.map(function (q, i) {
-          return '<a class="item" href="#bac-' + id + "-" + i + '"><span class="num">' + esc(q.id) + '</span><span class="txt">' + esc(q.q) + "</span><span class=\"pill\">" + q.pts + " pts</span></a>";
-        }).join("") + "</div>";
+      var out = '<div class="card"><span class="pill">' + esc(s.session) + "</span><h2 style=\"margin-top:8px\">" + esc(s.titre) + "</h2>" +
+        s.intro.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") +
+        '<p class="probleme"><b>Problématique :</b> ' + esc(s.probleme) + "</p>" +
+        '<button class="btn ghost small" id="dl">Garder ce sujet hors ligne</button> <span class="small muted" id="dlst"></span></div>';
+      var k = 0;
+      s.dossiers.forEach(function (D) {
+        out += '<div class="theme-h">Dossier ' + D.n + " · " + esc(D.titre) + '</div><div class="card">' +
+          D.contexte.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") +
+          (D.notes.length ? '<div class="notes">' + D.notes.map(function (p) { return '<p class="small muted">' + esc(p) + "</p>"; }).join("") + "</div>" : "") +
+          '<p class="small muted" style="margin-top:8px">Documents ' + D.docs.join(", ") + "</p>" + docsOf(D).map(docFold).join("") + '</div><div class="list">' +
+          D.questions.map(function (q) {
+            var i = k++;
+            return (q.avant ? '<p class="small avant">' + esc(q.avant) + "</p>" : "") +
+              '<a class="item" href="#bac-' + id + "-" + i + '"><span class="num">' + esc(q.id) + '</span><span class="txt">' + esc(q.q) + "</span>" +
+              (q.choix ? '<span class="pill">au choix</span>' : "") + (S.bac["bac-" + id + "-" + i + "-R"] ? '<span class="pill ok">✓</span>' : "") + "</a>";
+          }).join("") + "</div>";
+      });
       h(out);
+      armScans();
+      offline(s);
       return;
     }
-    var q = d.questions[qi], key = "bac-" + id + "-" + qi;
+    var it = Q[qi], q = it.q, D = it.D, key = "bac-" + id + "-" + qi;
     setHeader("Question " + esc(q.id), "#bac-" + id);
-    var docs = d.documents.map(function (doc) {
-      return '<details class="fold"><summary>Document ' + doc.n + " · " + esc(doc.titre) + '</summary><div class="doc">' + doc.paras.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + "</div></details>";
-    }).join("");
-    h('<div class="card"><span class="pill">' + q.pts + ' points</span><p class="q-text" style="margin-top:10px">' + esc(q.q) + "</p>" + docs + "</div>" +
+    h('<div class="card"><span class="pill">' + esc(s.titre) + " · dossier " + D.n + "</span>" + (q.choix ? ' <span class="pill">question au choix</span>' : "") +
+      (q.avant ? '<p class="small avant" style="margin-top:10px">' + esc(q.avant) + "</p>" : "") +
+      '<p class="q-text" style="margin-top:10px">' + esc(q.q) + "</p>" +
+      '<p class="small muted">Documents du dossier ' + D.n + " : touche un titre pour l'ouvrir, puis l'image pour l'agrandir.</p>" + docsOf(D).map(docFold).join("") + "</div>" +
       '<div class="card"><div class="drp"><span class="L">D</span><div><b>Définir</b><p class="small muted">Repère le verbe de consigne et les mots-clés, puis définis-les comme en cours.</p></div></div><textarea data-k="' + key + '-D"></textarea>' +
       '<div class="drp"><span class="L">R</span><div><b>Répondre</b><p class="small muted">Donne la réponse en une phrase, dès la première ligne. Définis-la si c\'est une notion.</p></div></div><textarea data-k="' + key + '-R"></textarea>' +
       '<div class="drp"><span class="L">P</span><div><b>Prouver</b><p class="small muted">Relève les faits dans les documents, reformule-les et relie chacun à ta réponse.</p></div></div><textarea data-k="' + key + '-P" style="min-height:140px"></textarea></div>' +
-      '<details class="fold card"><summary>Comparer avec le corrigé</summary><div class="corr">' + q.corr.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + "</div>" +
+      '<details class="fold card corrige"><summary>Comparer avec le corrigé</summary>' + scans(q.corr, "Corrigé de la question " + q.id) +
+      '<p class="small muted">Un corrigé propose une réponse possible : toute réponse juste et bien argumentée est acceptée.</p>' +
       '<div style="margin-top:12px"><b>Auto-évaluation</b>' +
       ["J'ai repéré le verbe de consigne et j'y ai répondu", "J'ai défini les notions avec le vocabulaire du cours", "Ma réponse apparaît dès la première phrase", "J'ai utilisé des faits des documents, reformulés", "J'ai relié chaque fait à ma réponse", "J'ai relu l'orthographe et la syntaxe"].map(function (t, i) {
         return '<label class="check"><input type="checkbox" data-c="' + key + "-c" + i + '"> <span>' + t + "</span></label>";
       }).join("") + "</div></details>" +
-      (qi + 1 < d.questions.length ? '<a class="btn block" href="#bac-' + id + "-" + (qi + 1) + '">Question suivante →</a>' : '<a class="btn block ghost" href="#bac-' + id + '">Retour au dossier</a>'));
+      '<div class="row">' + (qi > 0 ? '<a class="btn ghost" href="#bac-' + id + "-" + (qi - 1) + '">← Précédente</a>' : "") +
+      (qi + 1 < Q.length ? '<a class="btn" href="#bac-' + id + "-" + (qi + 1) + '">Question suivante →</a>' : '<a class="btn ghost" href="#bac-' + id + '">Retour au sujet</a>') + "</div>");
+    armScans();
     drafts();
     $main.querySelectorAll("input[data-c]").forEach(function (c) {
       c.checked = !!S.bac[c.dataset.c];
       c.onchange = function () { S.bac[c.dataset.c] = c.checked; save(); };
     });
   }
+  // Copie les images du sujet dans le cache du téléphone pour travailler sans connexion.
+  function offline(s) {
+    var b = document.getElementById("dl"), st = document.getElementById("dlst");
+    if (!b) return;
+    if (!("caches" in window)) { b.style.display = "none"; return; }
+    var urls = sujetImgs(s);
+    function count() {
+      return caches.open(IMGCACHE).then(function (c) {
+        return Promise.all(urls.map(function (u) { return c.match(u).then(function (r) { return !!r; }); }));
+      }).then(function (l) { return l.filter(Boolean).length; });
+    }
+    count().then(function (n) { if (n === urls.length) { b.style.display = "none"; st.textContent = "✓ Sujet disponible hors ligne"; } });
+    b.onclick = function () {
+      b.disabled = true; st.textContent = "Téléchargement…";
+      caches.open(IMGCACHE).then(function (c) {
+        var done = 0;
+        return Promise.all(urls.map(function (u) {
+          return c.match(u).then(function (r) { return r || c.add(u); }).then(function () { done++; st.textContent = "Téléchargement… " + Math.round(100 * done / urls.length) + " %"; });
+        }));
+      }).then(function () { b.style.display = "none"; st.textContent = "✓ Sujet disponible hors ligne"; },
+        function () { b.disabled = false; st.textContent = "Connexion nécessaire pour le téléchargement."; });
+    };
+  }
+
 
   /* ---------- Entraînement aux calculs ---------- */
   function r(a, b, step) { step = step || 1; return Math.round((a + Math.random() * (b - a)) / step) * step; }
@@ -498,7 +580,7 @@
       '<a class="item" href="#versbac-quiz"><span class="num">?</span><span class="txt">Quiz mélangé<small>20 questions tirées de la Première et de la Terminale</small></span></a>' +
       '<a class="item" href="#versbac-chrono"><span class="num">⏱</span><span class="txt">Séance chronométrée<small>Le plus de bonnes réponses en 5 minutes' + (S.chrono ? " · record : " + S.chrono : "") + "</small></span></a>" +
       '<a class="item" href="#seance-TOUT"><span class="num">↻</span><span class="txt">Séance mixte<small>Flashcards à revoir puis 5 questions</small></span></a>' +
-      '<a class="item" href="#bac"><span class="num">§</span><span class="txt">Sujet de bac<small>Rédiger avec la méthode DRP</small></span></a></div>');
+      '<a class="item" href="#bac"><span class="num">§</span><span class="txt">Sujets de bac<small>' + BAC.length + ' sujets complets avec corrigé</small></span></a></div>');
   }
   function allQs() { var qs = []; actifs("TOUT").forEach(function (c) { c.quiz.forEach(function (q) { qs.push({ q: q, c: c }); }); }); return qs; }
   function viewMixQuiz() {
