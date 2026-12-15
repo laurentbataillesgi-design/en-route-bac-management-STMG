@@ -175,8 +175,8 @@
       var x = queue[k], id = fcId(x.c, x.i), st = S.fc[id];
       root.innerHTML =
         '<div class="row" style="justify-content:space-between;align-items:center"><span class="pill">' + (k + 1) + " / " + queue.length + '</span><span class="small muted">' + x.c.lbl + (st ? " · boîte " + (st.b + 1) + "/5" : " · nouvelle") + "</span></div>" +
-        '<div class="fc-stage"><div class="fc-card" id="card"><div class="fc-face front"><div class="lab">Notion</div><div class="t">' + esc(x.f.front) + '</div><div class="hint">Touche la carte pour la retourner</div></div>' +
-        '<div class="fc-face back"><div class="lab">Réponse</div><div class="t">' + esc(x.f.back) + "</div></div></div></div>" +
+        '<div class="fc-stage"><div class="fc-card" id="card"><div class="fc-face recto"><div class="lab">Notion</div><div class="t">' + esc(x.f.front) + '</div><div class="hint">Touche la carte pour la retourner</div></div>' +
+        '<div class="fc-face verso"><div class="lab">Réponse</div><div class="t">' + esc(x.f.back) + "</div></div></div></div>" +
         '<div class="row" id="rate" style="visibility:hidden"><button class="btn ghost" style="flex:1" data-r="0">À revoir</button><button class="btn teal" style="flex:1" data-r="1">Je savais</button></div>';
       var card = root.querySelector("#card");
       card.onclick = function () { card.classList.toggle("flipped"); root.querySelector("#rate").style.visibility = "visible"; };
@@ -316,7 +316,7 @@
         }).join("") +
         '<div class="theme-h">Questions</div><div class="list">' +
         d.questions.map(function (q, i) {
-          return '<a class="item" href="#bac-' + id + "/" + i + '"><span class="num">' + esc(q.id) + '</span><span class="txt">' + esc(q.q) + "</span><span class=\"pill\">" + q.pts + " pts</span></a>";
+          return '<a class="item" href="#bac-' + id + "-" + i + '"><span class="num">' + esc(q.id) + '</span><span class="txt">' + esc(q.q) + "</span><span class=\"pill\">" + q.pts + " pts</span></a>";
         }).join("") + "</div>";
       h(out);
       return;
@@ -335,7 +335,7 @@
       ["J'ai repéré le verbe de consigne et j'y ai répondu", "J'ai défini les notions avec le vocabulaire du cours", "Ma réponse apparaît dès la première phrase", "J'ai utilisé des faits des documents, reformulés", "J'ai relié chaque fait à ma réponse", "J'ai relu l'orthographe et la syntaxe"].map(function (t, i) {
         return '<label class="check"><input type="checkbox" data-c="' + key + "-c" + i + '"> <span>' + t + "</span></label>";
       }).join("") + "</div></details>" +
-      (qi + 1 < d.questions.length ? '<a class="btn block" href="#bac-' + id + "/" + (qi + 1) + '">Question suivante →</a>' : '<a class="btn block ghost" href="#bac-' + id + '">Retour au dossier</a>'));
+      (qi + 1 < d.questions.length ? '<a class="btn block" href="#bac-' + id + "-" + (qi + 1) + '">Question suivante →</a>' : '<a class="btn block ghost" href="#bac-' + id + '">Retour au dossier</a>'));
     drafts();
     $main.querySelectorAll("input[data-c]").forEach(function (c) {
       c.checked = !!S.bac[c.dataset.c];
@@ -449,9 +449,9 @@
     h('<div class="card"><h2>Tes données</h2><p>Ta progression et tes brouillons restent uniquement sur ce téléphone. Rien n\'est envoyé sur Internet, il n\'y a ni compte ni statistiques.</p>' +
       '<button class="btn ghost block" id="reset">Effacer ma progression</button></div>' +
       '<div class="card"><h2>Installer l\'appli</h2><p class="small"><b>Android (Chrome)</b> : menu ⋮ puis « Installer l\'application ».</p><p class="small"><b>iPhone (Safari)</b> : bouton Partager puis « Sur l\'écran d\'accueil ».</p><p class="small muted">Une fois installée, l\'appli fonctionne sans connexion.</p></div>' +
-      '<p class="small muted" style="text-align:center">Version 1.1</p>');
+      '<p class="small muted" style="text-align:center">Version 1.2</p>');
     document.getElementById("reset").onclick = function () {
-      if (this.dataset.c) { S = { fc: {}, quiz: {}, exos: {}, bac: {} }; save(); this.textContent = "Progression effacée"; delete this.dataset.c; }
+      if (this.dataset.c) { S = { fc: {}, quiz: {}, exos: {}, bac: {}, syn: {} }; save(); this.textContent = "Progression effacée"; delete this.dataset.c; }
       else { this.dataset.c = 1; this.textContent = "Toucher encore pour confirmer"; }
     };
   }
@@ -482,11 +482,6 @@
           (m[4] ? '<span class="go">Ouvrir ›</span>' : '<span class="pill warn">bientôt</span>') + "</a>";
       }).join("") + '</div><p class="small muted" style="text-align:center;margin-top:18px">Aucune donnée ne quitte ton téléphone. <a href="#reglages">Réglages</a></p>');
   }
-  var BIENTOT = {
-    premiere: ["Révision Première STMG", "Cet espace reprendra le programme de management de Première : fiches, flashcards, quiz et exercices. Il sera rempli dès que les documents de Première seront disponibles."],
-    synapse: ["Parcours synaptique", "Cet espace accueillera le parcours synaptique. Son fonctionnement sera repris de l'outil existant."],
-    versbac: ["En route pour le bac", "Cet espace mélangera toutes les notions de Première et de Terminale : révisions croisées, quiz de tout le programme, entraînement de dernière ligne droite."]
-  };
   function viewVersBac(mode) {
     bare(false); notabs(true);
     if (mode === "quiz") return viewMixQuiz();
@@ -566,12 +561,6 @@
     out += "</div>" + (cur === -1 ? '<div class="card" style="text-align:center"><h2>Bravo !</h2><p>Tout le programme est validé. Place aux sujets de bac.</p><a class="btn" href="#bac">Sujet de bac</a></div>' : "");
     h(out);
     var el = $main.querySelector(".step.cur"); if (el) el.scrollIntoView({ block: "center" });
-  }
-  function viewBientot(k) {
-    bare(false); setTab("");
-    setHeader(BIENTOT[k][0], "#menu");
-    h('<div class="card" style="text-align:center"><img src="icons/logo.svg" alt="" width="72" height="72"><h2 style="margin-top:10px">' + BIENTOT[k][0] + '</h2><p>' + BIENTOT[k][1] + '</p><p class="pill warn" style="display:inline-block">En construction</p></div>' +
-      '<a class="btn block ghost" href="#menu">Retour au menu</a>');
   }
 
 
@@ -737,7 +726,7 @@
   route();
 
   /* ---------- Hors ligne ---------- */
-  if ("serviceWorker" in navigator && location.protocol === "https:") {
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
     try { navigator.serviceWorker.register("sw.js"); } catch (e) {}
   }
 })();
