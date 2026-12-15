@@ -7,6 +7,9 @@ on:
   push:
     branches: [apk]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -48,8 +51,13 @@ jobs:
           ./gradlew assembleRelease --no-daemon
           ls -la app/build/outputs/apk/release/
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: apk-non-signe
-          path: android/app/build/outputs/apk/release/*.apk
-          retention-days: 7
+      - name: Déposer l'APK non signé sur la branche « apk-non-signe »
+        run: |
+          mkdir out && cp android/app/build/outputs/apk/release/app-release-unsigned.apk out/
+          cd out
+          echo "$APP_VERSION_NAME ($APP_VERSION_CODE)" > VERSION.txt
+          git init -q -b apk-non-signe
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "APK non signé $APP_VERSION_NAME ($APP_VERSION_CODE)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" apk-non-signe
